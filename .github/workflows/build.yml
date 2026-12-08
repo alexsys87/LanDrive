@@ -160,7 +160,8 @@ jobs:
           $winfsp = (Get-ChildItem winfsp/winfsp-*.msi | Select-Object -First 1).FullName
           ./installer/Build-Bundle.ps1 -MsiPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64.msi" -WinFspMsiPath $winfsp -DotNetMajor ${{ matrix.dotnet }} -ProductVersion "$($version.Major).$($version.Minor).$($version.Build)" -WixPath wix -OutputPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64-setup.exe"
 
-            # Real drives: WebDAV (WsgiDAV) and FTP (pyftpdlib) mounted through WinFsp by the installed program.
+            # Real drives: WebDAV (WsgiDAV), FTP (pyftpdlib) and an rclone remote (rclone downloaded by the program) mounted
+      # through WinFsp by the installed program.
       - name: Test setup, WinFsp and mounted drives
         timeout-minutes: 20
         run: |

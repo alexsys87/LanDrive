@@ -8,6 +8,8 @@ namespace LanDrive.Core.Tests;
 
 public class RcloneTests
 {
+    private static readonly string[] SortedRemotes = ["b2", "Drive", "s3"];
+
     [Theory]
     [InlineData("rclone v1.68.2\n- os/version: windows 11", "1.68.2")]
     [InlineData("rclone v1.60.1-DEV", "1.60.1")]
@@ -16,7 +18,7 @@ public class RcloneTests
     [Fact]
     public void ParsesRemotesAndBuildsSpecs()
     {
-        Assert.Equal(new[] { "b2", "Drive", "s3" }, RcloneTool.ParseRemotes("s3:\nDrive:\r\nb2:\n\n").ToArray());
+        Assert.Equal(SortedRemotes, RcloneTool.ParseRemotes("s3:\nDrive:\r\nb2:\n\n").ToArray());
         Assert.Equal("gdrive:", RcloneTool.RemoteSpec("gdrive", ""));
         Assert.Equal("gdrive:Backup/2024", RcloneTool.RemoteSpec("gdrive:", "Backup\\2024\\"));
         Assert.Equal("nas:/srv/data", RcloneTool.RemoteSpec("nas", "/srv/data"));

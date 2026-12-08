@@ -50,6 +50,13 @@ $wxs = @"
 "@
 Set-Content -LiteralPath $wxsPath -Value $wxs -Encoding utf8
 
+# Bundle extensions in the local extension cache (.wix in the current folder), next to any global ones.
+foreach ($extension in 'WixToolset.Bal.wixext/5.0.2', 'WixToolset.Util.wixext/5.0.2') {
+    & $WixPath extension add $extension
+    if ($LASTEXITCODE -ne 0) { throw "wix extension add $extension failed with exit code $LASTEXITCODE" }
+}
+& $WixPath extension list
+
 & $WixPath build -arch x64 -ext WixToolset.Bal.wixext -ext WixToolset.Util.wixext -o $output $wxsPath
 if ($LASTEXITCODE -ne 0) { throw "wix build failed with exit code $LASTEXITCODE" }
 Get-Item -LiteralPath $output | Select-Object Name, Length

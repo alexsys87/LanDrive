@@ -35,6 +35,13 @@
     <ProjectReference Include="..\LanDrive.Mount\LanDrive.Mount.csproj" />
   </ItemGroup>
 
+  <!-- Client IDs of the registered cloud apps, given at build time: -p:DropboxAppKey=… -p:OneDriveClientId=… (release.yml takes
+       them from the repository variables). They are public identifiers, not secrets. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="DropboxAppKey" Value="$(DropboxAppKey)" />
+    <AssemblyMetadata Include="OneDriveClientId" Value="$(OneDriveClientId)" />
+  </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
     <Resource Include="Assets\app.png" />

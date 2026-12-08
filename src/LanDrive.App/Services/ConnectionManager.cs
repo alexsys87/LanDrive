@@ -34,7 +34,7 @@ public sealed class ConnectionManager : IDisposable
         _mounter = mounter;
         _mounter.DriveIconPath = Environment.ProcessPath;
         _mounter.OperationFailed += (_, ex) => _log.Warning("Drive", ex.Message);
-        _factory = new RemoteFileSystemFactory(secrets);
+        _factory = new RemoteFileSystemFactory(secrets, OnRefreshTokenChanged);
         foreach (var profile in settings.Settings.Connections) _supervisors.Add(CreateSupervisor(profile));
         NetworkChange.NetworkAddressChanged += OnNetworkChanged;
         NetworkChange.NetworkAvailabilityChanged += OnNetworkChanged;
@@ -140,6 +140,18 @@ public sealed class ConnectionManager : IDisposable
     public void ConnectAll()
     {
         foreach (var s in Supervisors) s.Start();
+    }
+
+    /// <summary>A cloud rotated its refresh token (OneDrive does on every refresh): keep the new one.</summary>
+    private void OnRefreshTokenChanged(ConnectionProfile profile, string protectedToken)
+    {
+        lock (_settings)
+        {
+            profile.ProtectedRefreshToken = protectedToken;
+            var saved = _settings.Settings.Connections.FirstOrDefault(p => p.Id == profile.Id);
+            if (saved is not null) saved.ProtectedRefreshToken = protectedToken;
+            _settings.Save();
+        }
     }
 
     private ConnectionSupervisor CreateSupervisor(ConnectionProfile profile)

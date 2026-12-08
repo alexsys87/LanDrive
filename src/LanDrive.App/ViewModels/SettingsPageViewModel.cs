@@ -199,4 +199,18 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
 
     [RelayCommand]
     private void OpenRepository() => SystemIntegration.OpenUrl("https://github.com/alexsys87/LanDrive");
+
+    public string DropboxAppKey { get => S.DropboxAppKey; set { S.DropboxAppKey = (value ?? "").Trim(); Save(); } }
+    public string OneDriveClientId { get => S.OneDriveClientId; set { S.OneDriveClientId = (value ?? "").Trim(); Save(); } }
+
+    public string DropboxKeyPlaceholder => CloudApps.BuiltInDropboxAppKey is null ? Loc.Get("Settings_KeyNotSet") : Loc.Get("Settings_KeyBuiltIn");
+    public string OneDriveIdPlaceholder => CloudApps.BuiltInOneDriveClientId is null ? Loc.Get("Settings_KeyNotSet") : Loc.Get("Settings_KeyBuiltIn");
+    public string DropboxKeyDescription => Loc.Format("Settings_DropboxKeyDescription", LanDrive.Core.Protocols.Cloud.OAuthProvider.RedirectUri(LanDrive.Core.Protocols.Cloud.OAuthProvider.RedirectPort));
+    public string OneDriveIdDescription => Loc.Format("Settings_OneDriveIdDescription", LanDrive.Core.Protocols.Cloud.OAuthProvider.RedirectUri(LanDrive.Core.Protocols.Cloud.OAuthProvider.RedirectPort));
+
+    [RelayCommand]
+    private void OpenDropboxConsole() => SystemIntegration.OpenUrl("https://www.dropbox.com/developers/apps");
+
+    [RelayCommand]
+    private void OpenEntraConsole() => SystemIntegration.OpenUrl("https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade/quickStartType~/null/sourceType/Microsoft_AAD_IAM");
 }

@@ -198,6 +198,33 @@
                     <ui:Button Command="{Binding OpenDataFolderCommand}" Content="{loc:Tr Settings_DataFolder}" />
                 </StackPanel>
             </ui:CardControl>
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_CloudSection}" />
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Cloud24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_DropboxKey}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding DropboxKeyDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:TextBox Width="220" PlaceholderText="{Binding DropboxKeyPlaceholder}" Text="{Binding DropboxAppKey, UpdateSourceTrigger=LostFocus}" />
+                    <ui:Button Margin="8,0,0,0" Command="{Binding OpenDropboxConsoleCommand}" Icon="{ui:SymbolIcon Open24}" ToolTip="{loc:Tr Settings_OpenConsole}" />
+                </StackPanel>
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Cloud24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_OneDriveId}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding OneDriveIdDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:TextBox Width="220" PlaceholderText="{Binding OneDriveIdPlaceholder}" Text="{Binding OneDriveClientId, UpdateSourceTrigger=LostFocus}" />
+                    <ui:Button Margin="8,0,0,0" Command="{Binding OpenEntraConsoleCommand}" Icon="{ui:SymbolIcon Open24}" ToolTip="{loc:Tr Settings_OpenConsole}" />
+                </StackPanel>
+            </ui:CardControl>
+            <TextBlock Margin="0,0,0,20" Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_CloudHelp}" />
+
             <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_LanMirrorSection}" />
             <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon Search24}">
                 <ui:CardControl.Header>

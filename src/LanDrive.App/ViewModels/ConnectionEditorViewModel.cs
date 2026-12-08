@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using LanDrive.App.Localization;
 using LanDrive.App.Services;
 using LanDrive.Core.Connections;
+using LanDrive.Core.Protocols.Cloud;
 using LanDrive.Core.Remote;
 using LanDrive.Mount;
 
@@ -14,11 +15,16 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     private readonly ConnectionProfile _original;
     private readonly ConnectionManager _manager;
     private readonly WindowService _windows;
+    private readonly CloudApps _cloudApps;
+    private CancellationTokenSource? _signIn;
+    private string? _protectedRefreshToken;
+    private string? _oauthClientId;
+    private RemoteProtocol? _tokenProtocol;
 
     [ObservableProperty] private string _name;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSsh), nameof(IsFtp), nameof(IsHttp), nameof(IsLanMirror), nameof(PortPlaceholder), nameof(UsesTls),
-        nameof(RemotePathHint))]
+        nameof(RemotePathHint), nameof(IsCloud), nameof(IsServer), nameof(CloudStatus), nameof(SignInText), nameof(IsSignedIn))]
     private LocalizedOption<RemoteProtocol> _selectedProtocol;
     [ObservableProperty] private string _host;
     [ObservableProperty] private string _port;
@@ -53,12 +59,27 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     [NotifyCanExecuteChangedFor(nameof(TestCommand))]
     private bool _isTesting;
     [ObservableProperty] private string? _validationError;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSignedIn), nameof(CloudStatus))]
+    private string? _cloudAccount;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SignInCommand), nameof(CancelSignInCommand))]
+    [NotifyPropertyChangedFor(nameof(CloudStatus))]
+    private bool _isSigningIn;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CloudStatus))]
+    private string? _signInError;
 
-    public ConnectionEditorViewModel(ConnectionProfile profile, bool isNew, ConnectionManager manager, WindowService windows)
+    public ConnectionEditorViewModel(ConnectionProfile profile, bool isNew, ConnectionManager manager, WindowService windows, CloudApps cloudApps)
     {
         _original = profile;
         _manager = manager;
         _windows = windows;
+        _cloudApps = cloudApps;
+        _protectedRefreshToken = profile.ProtectedRefreshToken;
+        _oauthClientId = profile.OAuthClientId;
+        _tokenProtocol = profile.ProtectedRefreshToken is not null ? profile.Protocol : null;
+        _cloudAccount = profile.CloudAccount;
         IsNew = isNew;
         Protocols = Enum.GetValues<RemoteProtocol>().Select(p => new LocalizedOption<RemoteProtocol>(p, $"Protocol_{p}")).ToList();
         FtpSecurities = Enum.GetValues<FtpSecurity>().Select(p => new LocalizedOption<FtpSecurity>(p, $"FtpSecurity_{p}")).ToList();
@@ -118,6 +139,20 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     private LanMirrorTransport Transport => SelectedTransport.Value;
 
     public bool IsLanMirror => Protocol == RemoteProtocol.LanMirror;
+    public bool IsCloud => Protocol is RemoteProtocol.Dropbox or RemoteProtocol.OneDrive;
+    public bool IsServer => !IsCloud;
+
+    /// <summary>Signed in to the cloud of the selected protocol (switching the protocol needs a new sign-in).</summary>
+    public bool IsSignedIn => _protectedRefreshToken is not null && _tokenProtocol == Protocol;
+
+    public string SignInText => Loc.Format("Editor_SignIn", Protocol.ToString());
+
+    public string CloudStatus =>
+        IsSigningIn ? Loc.Get("Editor_SigningIn")
+        : SignInError is { } e ? Loc.Format("Editor_SignInFailed", e)
+        : IsSignedIn ? Loc.Format("Editor_SignedIn", CloudAccount ?? Protocol.ToString())
+        : _cloudApps.ClientId(Protocol) is null ? Loc.Format("Editor_SignInNeedsKey", Protocol.ToString())
+        : Loc.Get("Editor_NotSignedIn");
     public bool IsSsh => Protocol is RemoteProtocol.Sftp or RemoteProtocol.Scp || (IsLanMirror && Transport == LanMirrorTransport.Sftp);
     public bool IsFtp => Protocol == RemoteProtocol.Ftp || (IsLanMirror && Transport == LanMirrorTransport.Ftp);
     public bool IsHttp => Protocol == RemoteProtocol.WebDav || (IsLanMirror && !IsSsh && !IsFtp);
@@ -126,7 +161,7 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     public string PortPlaceholder => ConnectionProfile.DefaultPort(Protocol, SelectedFtpSecurity.Value, UseHttps, Transport)
         .ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    public string RemotePathHint => Loc.Get(IsHttp ? "Editor_RemotePathHttpHint" : "Editor_RemotePathHint");
+    public string RemotePathHint => Loc.Get(IsCloud ? "Editor_RemotePathCloudHint" : IsHttp ? "Editor_RemotePathHttpHint" : "Editor_RemotePathHint");
 
     public bool WinFspMissing => !WinFspSetup.IsInstalled;
 
@@ -141,8 +176,13 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     public ConnectionProfile? ToProfile()
     {
         ValidationError = null;
-        string host = CleanHost(Host);
-        if (string.IsNullOrWhiteSpace(host))
+        string host = IsCloud ? "" : CleanHost(Host);
+        if (IsCloud && !IsSignedIn)
+        {
+            ValidationError = Loc.Format("Editor_SignInRequired", Protocol.ToString());
+            return null;
+        }
+        if (!IsCloud && string.IsNullOrWhiteSpace(host))
         {
             ValidationError = Loc.Get("Editor_HostRequired");
             return null;
@@ -154,7 +194,7 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
             return null;
         }
         var p = _original.Clone();
-        p.Name = Name.Trim();
+        p.Name = string.IsNullOrWhiteSpace(Name) && IsCloud ? $"{Protocol} {CloudAccount}".Trim() : Name.Trim();
         p.Protocol = Protocol;
         p.Host = host;
         p.Port = port;
@@ -178,6 +218,9 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
         p.OpenExplorerOnMount = OpenExplorerOnMount;
         p.AutoConnect = AutoConnect;
         p.AutoReconnect = AutoReconnect;
+        p.ProtectedRefreshToken = IsCloud ? _protectedRefreshToken : null;
+        p.OAuthClientId = IsCloud ? _oauthClientId : null;
+        p.CloudAccount = IsCloud ? CloudAccount : null;
         return p;
     }
 
@@ -230,6 +273,78 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
             IsTesting = false;
         }
     }
+
+    private bool CanSignIn() => !IsSigningIn;
+
+    /// <summary>Opens the cloud's sign-in page in the browser and waits for the answer on http://localhost:53681/.</summary>
+    [RelayCommand(CanExecute = nameof(CanSignIn))]
+    private async Task SignInAsync()
+    {
+        var protocol = Protocol;
+        var provider = CloudApps.Provider(protocol);
+        string? clientId = _cloudApps.ClientId(protocol);
+        SignInError = null;
+        if (provider is null) return;
+        if (clientId is null)
+        {
+            SignInError = Loc.Format("Editor_SignInNeedsKey", protocol.ToString());
+            return;
+        }
+        _signIn = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        IsSigningIn = true;
+        try
+        {
+            using var http = CloudFileSystem.CreateHttpClient(TimeSpan.FromSeconds(15));
+            var tokens = await OAuthLogin.LoginAsync(provider, clientId, http, uri => SystemIntegration.OpenUrl(uri.AbsoluteUri), _signIn.Token,
+                successHtml: SignedInPage());
+            if (string.IsNullOrEmpty(tokens.RefreshToken))
+                throw new RemoteException(RemoteError.AuthenticationFailed, "The cloud did not issue a refresh token.");
+
+            // Learn the account name with the new token (also proves that it works).
+            var probe = _original.Clone();
+            probe.Protocol = protocol;
+            probe.OAuthClientId = clientId;
+            probe.ProtectedRefreshToken = _manager.Secrets.Protect(tokens.RefreshToken);
+            probe.RemotePath = "";
+            string refresh = tokens.RefreshToken;
+            var factory = new LanDrive.Protocols.RemoteFileSystemFactory(_manager.Secrets, (_, t) => refresh = _manager.Secrets.Unprotect(t));
+            await using (var fs = factory.Create(probe, new ConnectionOptions()))
+            {
+                await fs.ConnectAsync(_signIn.Token);
+                CloudAccount = (fs as CloudFileSystem)?.AccountName;
+            }
+            _protectedRefreshToken = _manager.Secrets.Protect(refresh);
+            _oauthClientId = clientId;
+            _tokenProtocol = protocol;
+            OnPropertyChanged(nameof(IsSignedIn));
+            OnPropertyChanged(nameof(CloudStatus));
+            if (string.IsNullOrWhiteSpace(Name)) Name = $"{protocol} {CloudAccount}".Trim();
+        }
+        catch (OperationCanceledException)
+        {
+            SignInError = Loc.Get("Editor_SignInCancelled");
+        }
+        catch (RemoteException ex)
+        {
+            SignInError = ex.Message;
+        }
+        finally
+        {
+            IsSigningIn = false;
+            _signIn.Dispose();
+            _signIn = null;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsSigningIn))]
+    private void CancelSignIn() => _signIn?.Cancel();
+
+    private static string SignedInPage() =>
+        "<!doctype html><meta charset=utf-8><title>LanDrive</title><body style=\"font-family:Segoe UI,sans-serif;padding:40px\"><h2>LanDrive</h2><p>"
+        + System.Net.WebUtility.HtmlEncode(Loc.Get("Editor_SignInPage")) + "</p></body>";
+
+    /// <summary>Stops a sign-in in progress (the editor is closing).</summary>
+    public void CancelPendingSignIn() => _signIn?.Cancel();
 
     [RelayCommand]
     private void BrowseKey()

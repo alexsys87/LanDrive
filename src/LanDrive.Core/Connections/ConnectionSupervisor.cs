@@ -159,10 +159,10 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
             var profile = Profile;
 
             SetState(Attempt == 0 ? ConnectionState.Connecting : State);
-            bool reachable = await _reachability.IsReachableAsync(profile.Host, profile.EffectivePort, options.ConnectTimeout, ct).ConfigureAwait(false);
+            bool reachable = await _reachability.IsReachableAsync(profile.ProbeHost, profile.EffectivePort, options.ConnectTimeout, ct).ConfigureAwait(false);
             if (!reachable)
             {
-                Fail(new RemoteException(RemoteError.ConnectionLost, $"{profile.Host}:{profile.EffectivePort} is not reachable."));
+                Fail(new RemoteException(RemoteError.ConnectionLost, $"{profile.ProbeHost}:{profile.EffectivePort} is not reachable."));
                 if (!profile.AutoReconnect && !wasOnline) { SetState(ConnectionState.Error); return; }
                 await WaitBeforeRetryAsync(options, ct).ConfigureAwait(false);
                 continue;

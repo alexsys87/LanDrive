@@ -277,4 +277,27 @@ Trust it only if it matches the server's real fingerprint. If the fingerprint ch
   <data name="Settings_LanMirrorSection" xml:space="preserve"><value>LanMirror</value></data>
   <data name="Settings_LanMirrorPorts" xml:space="preserve"><value>Ports to search</value></data>
   <data name="Settings_LanMirrorPortsDescription" xml:space="preserve"><value>HTTP ports of LanMirror servers, comma-separated (default 8080).</value></data>
+  <data name="Protocol_Dropbox" xml:space="preserve"><value>Dropbox</value></data>
+  <data name="Protocol_OneDrive" xml:space="preserve"><value>OneDrive</value></data>
+  <data name="Editor_CloudAccount" xml:space="preserve"><value>Account</value></data>
+  <data name="Editor_SignIn" xml:space="preserve"><value>Sign in to {0}</value></data>
+  <data name="Editor_SigningIn" xml:space="preserve"><value>Waiting for the sign-in in the browser…</value></data>
+  <data name="Editor_SignedIn" xml:space="preserve"><value>Signed in: {0}</value></data>
+  <data name="Editor_NotSignedIn" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="Editor_SignInNeedsKey" xml:space="preserve"><value>To sign in to {0}, enter the key of your {0} app in Settings → Clouds.</value></data>
+  <data name="Editor_SignInFailed" xml:space="preserve"><value>Sign-in failed: {0}</value></data>
+  <data name="Editor_SignInCancelled" xml:space="preserve"><value>Sign-in cancelled.</value></data>
+  <data name="Editor_SignInRequired" xml:space="preserve"><value>Sign in to {0} first.</value></data>
+  <data name="Editor_SignInPage" xml:space="preserve"><value>Signed in. You can close this tab and return to LanDrive.</value></data>
+  <data name="Editor_CloudHint" xml:space="preserve"><value>The browser opens the sign-in page; LanDrive keeps only an encrypted access token, not the password.</value></data>
+  <data name="Editor_RemotePathCloudHint" xml:space="preserve"><value>Folder in the cloud shown as the root of the drive; empty — the whole cloud.</value></data>
+  <data name="Settings_CloudSection" xml:space="preserve"><value>Clouds</value></data>
+  <data name="Settings_DropboxKey" xml:space="preserve"><value>Dropbox app key</value></data>
+  <data name="Settings_DropboxKeyDescription" xml:space="preserve"><value>App Console: Scoped access, Full Dropbox, permissions files.content.read/write, files.metadata.read/write, account_info.read; redirect URI {0}.</value></data>
+  <data name="Settings_OneDriveId" xml:space="preserve"><value>OneDrive client ID</value></data>
+  <data name="Settings_OneDriveIdDescription" xml:space="preserve"><value>Microsoft Entra → App registrations: any accounts, platform "Mobile and desktop" with redirect URI {0}, public client flows on, Graph permissions Files.ReadWrite, User.Read, offline_access.</value></data>
+  <data name="Settings_OpenConsole" xml:space="preserve"><value>Open the developer console</value></data>
+  <data name="Settings_KeyNotSet" xml:space="preserve"><value>not set</value></data>
+  <data name="Settings_KeyBuiltIn" xml:space="preserve"><value>built-in key</value></data>
+  <data name="Settings_CloudHelp" xml:space="preserve"><value>A key entered here replaces the one built into the program. Connections that are signed in keep the key they were signed in with.</value></data>
 </root>

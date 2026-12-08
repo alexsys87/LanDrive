@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace LanDrive.Core.Connections;
 
-public enum RemoteProtocol { Sftp, Scp, Ftp, WebDav, LanMirror }
+public enum RemoteProtocol { Sftp, Scp, Ftp, WebDav, LanMirror, Dropbox, OneDrive }
 
 public enum FtpSecurity { None, Explicit, Implicit }
 
@@ -49,6 +49,14 @@ public sealed class ConnectionProfile
     /// <summary>Accept any TLS certificate (self-signed servers in a home network).</summary>
     public bool IgnoreCertificateErrors { get; set; }
 
+    // Clouds (Dropbox, OneDrive)
+    /// <summary>OAuth refresh token, protected like the password; set by signing in.</summary>
+    public string? ProtectedRefreshToken { get; set; }
+    /// <summary>App key / client ID the refresh token was issued to (refreshing needs the same one).</summary>
+    public string? OAuthClientId { get; set; }
+    /// <summary>Signed-in account shown in the program (e-mail or name).</summary>
+    public string? CloudAccount { get; set; }
+
     // Drive
     public bool MountDrive { get; set; } = true;
     /// <summary>Drive letter such as "Z"; empty — first free letter.</summary>
@@ -67,7 +75,19 @@ public sealed class ConnectionProfile
     public int EffectivePort => Port > 0 ? Port : DefaultPort(Protocol, FtpSecurity, UseHttps, LanMirrorTransport);
 
     [JsonIgnore]
-    public string DisplayName => string.IsNullOrWhiteSpace(Name) ? Host : Name;
+    public string DisplayName => !string.IsNullOrWhiteSpace(Name) ? Name : IsCloud ? Protocol.ToString() : Host;
+
+    [JsonIgnore]
+    public bool IsCloud => Protocol is RemoteProtocol.Dropbox or RemoteProtocol.OneDrive;
+
+    /// <summary>Host checked for reachability before connecting (the API host for clouds).</summary>
+    [JsonIgnore]
+    public string ProbeHost => Protocol switch
+    {
+        RemoteProtocol.Dropbox => Protocols.Cloud.DropboxFileSystem.ApiHost,
+        RemoteProtocol.OneDrive => Protocols.Cloud.OneDriveFileSystem.ApiHost,
+        _ => Host,
+    };
 
     public static int DefaultPort(RemoteProtocol protocol, FtpSecurity ftpSecurity = FtpSecurity.None, bool https = false,
         LanMirrorTransport transport = LanMirrorTransport.Auto) => protocol switch
@@ -75,6 +95,7 @@ public sealed class ConnectionProfile
         RemoteProtocol.Sftp or RemoteProtocol.Scp => 22,
         RemoteProtocol.Ftp => ftpSecurity == FtpSecurity.Implicit ? 990 : 21,
         RemoteProtocol.WebDav => https ? 443 : 80,
+        RemoteProtocol.Dropbox or RemoteProtocol.OneDrive => 443,
         RemoteProtocol.LanMirror => transport switch
         {
             LanMirrorTransport.Sftp => 2222,

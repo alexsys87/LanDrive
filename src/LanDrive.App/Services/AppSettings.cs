@@ -68,6 +68,10 @@ public sealed class AppSettings
     public bool HideDotFiles { get; set; } = true;
     public bool BlockWindowsSystemFiles { get; set; } = true;
 
+    // Clouds: app key / client ID of the registered apps (empty — the ones built into the release, if any)
+    public string DropboxAppKey { get; set; } = "";
+    public string OneDriveClientId { get; set; } = "";
+
     // LanMirror
     /// <summary>HTTP ports searched for LanMirror servers, comma-separated.</summary>
     public string LanMirrorPorts { get; set; } = "8080";

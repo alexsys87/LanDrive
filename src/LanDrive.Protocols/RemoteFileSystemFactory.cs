@@ -1,13 +1,16 @@
 using LanDrive.Core.Connections;
 using LanDrive.Core.Protocols;
+using LanDrive.Core.Protocols.Cloud;
 using LanDrive.Core.Protocols.LanMirror;
 using LanDrive.Core.Protocols.WebDav;
 using LanDrive.Core.Remote;
 
 namespace LanDrive.Protocols;
 
-/// <summary>Creates the file system for a profile: SFTP, SCP, FTP/FTPS, WebDAV or LanMirror (any of its transports).</summary>
-public sealed class RemoteFileSystemFactory(ISecretProtector secrets) : IRemoteFileSystemFactory
+/// <summary>Creates the file system for a profile: SFTP, SCP, FTP/FTPS, WebDAV, LanMirror (any of its transports), Dropbox, OneDrive.</summary>
+/// <param name="secrets">Decrypts passwords and tokens.</param>
+/// <param name="refreshTokenChanged">Called with the profile and the new (protected) refresh token when a cloud rotates it.</param>
+public sealed class RemoteFileSystemFactory(ISecretProtector secrets, Action<ConnectionProfile, string>? refreshTokenChanged = null) : IRemoteFileSystemFactory
 {
     public IRemoteFileSystem Create(ConnectionProfile profile, ConnectionOptions options)
     {
@@ -20,6 +23,8 @@ public sealed class RemoteFileSystemFactory(ISecretProtector secrets) : IRemoteF
             RemoteProtocol.Ftp => new FtpFileSystem(profile, password, options),
             RemoteProtocol.WebDav => CreateWebDav(profile, password, options, "WebDAV"),
             RemoteProtocol.LanMirror => CreateLanMirror(profile, password, passphrase, options),
+            RemoteProtocol.Dropbox => CreateCloud(profile, options, OAuthProvider.Dropbox, (session, http) => new DropboxFileSystem(session, http, profile.RemotePath)),
+            RemoteProtocol.OneDrive => CreateCloud(profile, options, OAuthProvider.OneDrive, (session, http) => new OneDriveFileSystem(session, http, profile.RemotePath)),
             _ => throw new RemoteException(RemoteError.NotSupported, $"Unknown protocol {profile.Protocol}"),
         };
     }
@@ -54,6 +59,19 @@ public sealed class RemoteFileSystemFactory(ISecretProtector secrets) : IRemoteF
     {
         var capture = new CertificateCapture();
         return new LanMirrorAutoFileSystem(BaseUri(profile), CreateHttp(profile, password, options, capture), options.OperationTimeout, capture);
+    }
+
+    private CloudFileSystem CreateCloud(ConnectionProfile profile, ConnectionOptions options, OAuthProvider provider,
+        Func<OAuthSession, HttpClient, CloudFileSystem> create)
+    {
+        string? refresh = Unprotect(profile.ProtectedRefreshToken);
+        if (string.IsNullOrEmpty(refresh) || string.IsNullOrEmpty(profile.OAuthClientId))
+            throw new RemoteException(RemoteError.AuthenticationFailed, $"Not signed in to {provider.Name}: open the connection settings and sign in.");
+        var http = CloudFileSystem.CreateHttpClient(options.ConnectTimeout);
+        var session = new OAuthSession(provider, profile.OAuthClientId, refresh, http);
+        if (refreshTokenChanged is not null)
+            session.RefreshTokenChanged += (_, token) => refreshTokenChanged(profile, secrets.Protect(token));
+        return create(session, http);
     }
 
     private string? Unprotect(string? value)

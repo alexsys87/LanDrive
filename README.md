@@ -1,6 +1,6 @@
 # LanDrive
 
-Клиент **SFTP**, **SCP**, **FTP/FTPS**, **WebDAV** и [**LanMirror**](https://github.com/alexsys87/LanMirror) для Windows,
+Клиент **SFTP**, **SCP**, **FTP/FTPS**, **WebDAV**, **Dropbox**, **OneDrive** и [**LanMirror**](https://github.com/alexsys87/LanMirror) для Windows,
 который подключает серверы **как диски в Проводнике** (через [WinFsp](https://winfsp.dev/)) и **сам переподключается**,
 когда сервер пропадает и снова появляется. Интерфейс — WPF (.NET 8 и .NET 10) в стиле Fluent
 ([WPF-UI](https://github.com/lepoco/wpfui)), светлая/тёмная тема, английский и русский языки.
@@ -16,10 +16,14 @@
 - **FTP и FTPS** (FluentFTP): явный и неявный TLS, пассивный и активный режим, кодировка имён (UTF-8, Windows-1251,
   CP866, KOI8-R), пул соединений — Проводник может читать несколько файлов сразу. Самоподписанный сертификат можно
   принять один раз (сохраняется его SHA-256).
-- **WebDAV** (Nextcloud, ownCloud, NAS, rclone serve, Apache/nginx): HTTP и HTTPS, Basic/Digest/NTLM, докачка `Range`,
+- **WebDAV** (Nextcloud, Яндекс.Диск, ownCloud, NAS, rclone serve, Apache/nginx): HTTP и HTTPS, Basic/Digest/NTLM, докачка `Range`,
   время изменения файлов (`X-OC-Mtime`), квоты.
 - **LanMirror**: поиск серверов в локальной сети (кнопка «Найти LanMirror»), подключение по WebDAV (с записью, если
   она включена в LanMirror), а если WebDAV выключен — по HTTP только для чтения; можно выбрать SFTP или FTP LanMirror.
+
+- **Dropbox** и **OneDrive** (личные, рабочие и учебные аккаунты) через их API: вход в браузере, пароль программа
+  не видит и хранит только зашифрованный токен; чтение с нужного места, большие файлы загружаются частями, время
+  изменения файлов сохраняется, свободное место показывается на диске. Можно подключить не всё облако, а одну папку.
 
 **Диски**
 - Каждое подключение — буква диска в Проводнике (выбранная или первая свободная), со значком и меткой; можно открыть
@@ -62,6 +66,32 @@
 [официального релиза](https://github.com/winfsp/winfsp/releases) с проверкой SHA-256. WinFsp не удаляется вместе
 с LanDrive: им могут пользоваться и другие программы (rclone, SSHFS-Win).
 
+## Dropbox и OneDrive
+
+Для входа нужно своё зарегистрированное приложение (это бесплатно): его ключ — публичный идентификатор, не секрет.
+Ключ вводится в «Настройки → Облака» или встраивается в сборку переменными репозитория `DROPBOX_APP_KEY` и
+`ONEDRIVE_CLIENT_ID` (Settings → Secrets and variables → Actions → Variables), тогда пользователям релиза ничего
+настраивать не нужно.
+
+**Dropbox** — [App Console](https://www.dropbox.com/developers/apps) → Create app:
+1. Scoped access, Full Dropbox.
+2. Permissions: `files.metadata.read`, `files.metadata.write`, `files.content.read`, `files.content.write`, `account_info.read`.
+3. Settings → OAuth 2 → Redirect URIs: `http://localhost:53681/`.
+4. App key — в LanDrive. Секрет приложения не нужен (PKCE).
+
+Новое приложение Dropbox работает в режиме разработки: до 500 аккаунтов, а после 50 подключённых аккаунтов нужно
+бесплатно подать заявку на рабочий режим (Production) в App Console.
+
+**OneDrive** — [Microsoft Entra → App registrations](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade) → New registration:
+1. Supported account types: «Accounts in any organizational directory and personal Microsoft accounts».
+2. Redirect URI: платформа «Public client/native (mobile & desktop)», `http://localhost:53681/`.
+3. Authentication → «Allow public client flows»: Yes.
+4. API permissions → Microsoft Graph → Delegated: `Files.ReadWrite`, `User.Read`, `offline_access`.
+5. Application (client) ID — в LanDrive.
+
+Подключение: «Добавить» → протокол Dropbox или OneDrive → «Войти» → вход в открывшемся браузере → «Сохранить».
+Ответ браузера принимается на `http://localhost:53681/` (только этот компьютер).
+
 ## Подключение к LanMirror
 
 1. В LanMirror включите «Настройки → HTTP-сервер → WebDAV» (и «Изменение файлов через WebDAV», если нужна запись).
@@ -85,7 +115,7 @@ dotnet run --project src/LanDrive.App -f net10.0-windows
 
 | Проект | Что внутри |
 |---|---|
-| `src/LanDrive.Core` | модели, WebDAV и LanMirror (только BCL), поиск LanMirror, логика диска (`DriveVolume`), автоподключение (`ConnectionSupervisor`) |
+| `src/LanDrive.Core` | модели, WebDAV, LanMirror, Dropbox и OneDrive с входом OAuth (только BCL), поиск LanMirror, логика диска (`DriveVolume`), автоподключение (`ConnectionSupervisor`) |
 | `src/LanDrive.Protocols` | SFTP и SCP (SSH.NET), FTP/FTPS (FluentFTP), фабрика подключений |
 | `src/LanDrive.Mount` | адаптер WinFsp, монтирование, установка WinFsp |
 | `src/LanDrive.App` | WPF-интерфейс, трей, настройки |
@@ -98,6 +128,10 @@ dotnet run --project src/LanDrive.App -f net10.0-windows
 eval "$(sudo ./tests/servers/start-linux.sh | sed 's/^/export /')"
 dotnet test tests/LanDrive.Protocols.Tests
 ```
+
+Dropbox и OneDrive проверяются тем же набором тестов на имитациях их API (постраничные списки, `Range`, загрузка
+частями, истёкший токен, ограничение частоты запросов, вход через `localhost`), а с настоящими аккаунтами — если заданы
+секреты `LANDRIVE_TEST_DROPBOX` / `LANDRIVE_TEST_ONEDRIVE` в виде `<ключ приложения>:<refresh token>`.
 
 Проверка дисков без интерфейса: `LanDrive.exe --mount-test webdav:http://127.0.0.1:8081/` (или
 `ftp:host:port:user:password`) монтирует сервер, работает с файлами через обычные API Windows и пишет результат

@@ -14,6 +14,7 @@ public partial class ConnectionEditorWindow : FluentWindow
         _vm = vm;
         DataContext = vm;
         InitializeComponent();
+        Closed += (_, _) => vm.CancelPendingSignIn();
     }
 
     public ConnectionProfile? Result { get; private set; }

@@ -25,6 +25,11 @@ jobs:
     strategy:
       matrix:
         dotnet: ['8', '10']
+    env:
+      # Client IDs of the registered Dropbox and Microsoft apps (repository variables; public, not secrets).
+      # MSBuild reads environment variables as properties: they become the built-in keys of the program.
+      DropboxAppKey: ${{ vars.DROPBOX_APP_KEY }}
+      OneDriveClientId: ${{ vars.ONEDRIVE_CLIENT_ID }}
     defaults:
       run:
         shell: pwsh

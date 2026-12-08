@@ -16,7 +16,8 @@ public sealed class WindowService(IServiceProvider services, SettingsService set
     public ConnectionProfile? EditConnection(ConnectionProfile profile, bool isNew)
     {
         var manager = (ConnectionManager)services.GetService(typeof(ConnectionManager))!;
-        var vm = new ConnectionEditorViewModel(profile, isNew, manager, this);
+        var cloudApps = (CloudApps)services.GetService(typeof(CloudApps))!;
+        var vm = new ConnectionEditorViewModel(profile, isNew, manager, this, cloudApps);
         var window = new ConnectionEditorWindow(vm) { Owner = Owner };
         return window.ShowDialog() == true ? window.Result : null;
     }

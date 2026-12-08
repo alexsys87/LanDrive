@@ -36,7 +36,8 @@ public static class SmokeTest
             // Windows that pages open: XAML errors only show up when they are created.
             var manager = (ConnectionManager)services.GetService(typeof(ConnectionManager))!;
             var windows = (WindowService)services.GetService(typeof(WindowService))!;
-            var editorVm = new ConnectionEditorViewModel(new LanDrive.Core.Connections.ConnectionProfile(), true, manager, windows);
+            var editorVm = new ConnectionEditorViewModel(new LanDrive.Core.Connections.ConnectionProfile(), true, manager, windows,
+                (CloudApps)services.GetService(typeof(CloudApps))!);
             var editor = new ConnectionEditorWindow(editorVm) { Owner = window };
             editor.Show();
             foreach (var protocol in editorVm.Protocols)

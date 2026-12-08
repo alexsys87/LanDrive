@@ -33,6 +33,8 @@ public sealed partial class ConnectionItemViewModel : LocalizedViewModel, IDispo
     {
         get
         {
+            if (Profile.IsCloud)
+                return (Profile.CloudAccount ?? Profile.Protocol.ToString()) + (string.IsNullOrWhiteSpace(Profile.RemotePath) ? "" : " · " + Profile.RemotePath);
             bool http = Profile.Protocol == RemoteProtocol.WebDav
                 || (Profile.Protocol == RemoteProtocol.LanMirror && Profile.LanMirrorTransport is LanMirrorTransport.Auto or LanMirrorTransport.WebDav or LanMirrorTransport.Http);
             if (http) return Protocols.RemoteFileSystemFactory.BaseUri(Profile).ToString();
@@ -46,6 +48,8 @@ public sealed partial class ConnectionItemViewModel : LocalizedViewModel, IDispo
     {
         RemoteProtocol.Ftp when Profile.FtpSecurity != FtpSecurity.None => "FTPS",
         RemoteProtocol.LanMirror => "LanMirror",
+        RemoteProtocol.Dropbox => "Dropbox",
+        RemoteProtocol.OneDrive => "OneDrive",
         RemoteProtocol.WebDav => Profile.UseHttps ? "WebDAV (HTTPS)" : "WebDAV",
         _ => Profile.Protocol.ToString().ToUpperInvariant(),
     };

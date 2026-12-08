@@ -277,4 +277,27 @@
   <data name="Settings_LanMirrorSection" xml:space="preserve"><value>LanMirror</value></data>
   <data name="Settings_LanMirrorPorts" xml:space="preserve"><value>Порты для поиска</value></data>
   <data name="Settings_LanMirrorPortsDescription" xml:space="preserve"><value>HTTP-порты серверов LanMirror через запятую (по умолчанию 8080).</value></data>
+  <data name="Protocol_Dropbox" xml:space="preserve"><value>Dropbox</value></data>
+  <data name="Protocol_OneDrive" xml:space="preserve"><value>OneDrive</value></data>
+  <data name="Editor_CloudAccount" xml:space="preserve"><value>Аккаунт</value></data>
+  <data name="Editor_SignIn" xml:space="preserve"><value>Войти в {0}</value></data>
+  <data name="Editor_SigningIn" xml:space="preserve"><value>Ожидание входа в браузере…</value></data>
+  <data name="Editor_SignedIn" xml:space="preserve"><value>Вход выполнен: {0}</value></data>
+  <data name="Editor_NotSignedIn" xml:space="preserve"><value>Вход не выполнен</value></data>
+  <data name="Editor_SignInNeedsKey" xml:space="preserve"><value>Чтобы войти в {0}, укажите ключ своего приложения {0} в разделе «Настройки → Облака».</value></data>
+  <data name="Editor_SignInFailed" xml:space="preserve"><value>Вход не выполнен: {0}</value></data>
+  <data name="Editor_SignInCancelled" xml:space="preserve"><value>Вход отменён.</value></data>
+  <data name="Editor_SignInRequired" xml:space="preserve"><value>Сначала войдите в {0}.</value></data>
+  <data name="Editor_SignInPage" xml:space="preserve"><value>Вход выполнен. Эту вкладку можно закрыть и вернуться в LanDrive.</value></data>
+  <data name="Editor_CloudHint" xml:space="preserve"><value>Откроется страница входа в браузере; LanDrive хранит только зашифрованный токен доступа, а не пароль.</value></data>
+  <data name="Editor_RemotePathCloudHint" xml:space="preserve"><value>Папка в облаке, которая будет корнем диска; пусто — всё облако.</value></data>
+  <data name="Settings_CloudSection" xml:space="preserve"><value>Облака</value></data>
+  <data name="Settings_DropboxKey" xml:space="preserve"><value>Ключ приложения Dropbox</value></data>
+  <data name="Settings_DropboxKeyDescription" xml:space="preserve"><value>App Console: Scoped access, Full Dropbox, разрешения files.content.read/write, files.metadata.read/write, account_info.read; Redirect URI {0}.</value></data>
+  <data name="Settings_OneDriveId" xml:space="preserve"><value>Client ID для OneDrive</value></data>
+  <data name="Settings_OneDriveIdDescription" xml:space="preserve"><value>Microsoft Entra → App registrations: любые аккаунты, платформа «Mobile and desktop» с Redirect URI {0}, «Allow public client flows» включено, разрешения Graph Files.ReadWrite, User.Read, offline_access.</value></data>
+  <data name="Settings_OpenConsole" xml:space="preserve"><value>Открыть консоль разработчика</value></data>
+  <data name="Settings_KeyNotSet" xml:space="preserve"><value>не задан</value></data>
+  <data name="Settings_KeyBuiltIn" xml:space="preserve"><value>встроенный ключ</value></data>
+  <data name="Settings_CloudHelp" xml:space="preserve"><value>Ключ отсюда заменяет встроенный в программу. Подключения, где вход уже выполнен, продолжают работать с тем ключом, с которым входили.</value></data>
 </root>

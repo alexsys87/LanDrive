@@ -67,7 +67,7 @@ public class LiveServerTests
         await DriveVolumeAsync(fs);
     }
 
-    private static async Task ContractAsync(IRemoteFileSystem fs)
+    internal static async Task ContractAsync(IRemoteFileSystem fs)
     {
         var ct = CancellationToken.None;
         await fs.PingAsync(ct);
@@ -94,7 +94,7 @@ public class LiveServerTests
             Assert.Equal("данные #1.bin", listed.Name);
             Assert.Equal(data.LongLength, listed.Length);
             Assert.False(listed.IsDirectory);
-            if (fs.TransportName is "SFTP" or "SCP")
+            if (fs.TransportName is "SFTP" or "SCP" or "Dropbox" or "OneDrive")
                 Assert.Equal(mtime, listed.LastWriteTimeUtc);
 
             Assert.Equal(data, await ReadAllAsync(await fs.OpenReadAsync(file, 0, ct)));
@@ -135,7 +135,7 @@ public class LiveServerTests
     }
 
     /// <summary>The drive logic over the real protocol: create, write in parts, rename, read back, delete.</summary>
-    private static async Task DriveVolumeAsync(IRemoteFileSystem fs)
+    internal static async Task DriveVolumeAsync(IRemoteFileSystem fs)
     {
         string temp = Path.Combine(Path.GetTempPath(), "landrive-live-" + Guid.NewGuid().ToString("N"));
         using var volume = new DriveVolume(new Session(fs), new DriveVolumeOptions

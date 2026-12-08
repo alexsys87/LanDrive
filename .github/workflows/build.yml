@@ -18,6 +18,10 @@ jobs:
   protocols:
     name: Protocols against real servers (Linux)
     runs-on: ubuntu-latest
+    env:
+      # Optional live cloud tests: "<app key or client ID>:<refresh token>" in repository secrets.
+      LANDRIVE_TEST_DROPBOX: ${{ secrets.LANDRIVE_TEST_DROPBOX }}
+      LANDRIVE_TEST_ONEDRIVE: ${{ secrets.LANDRIVE_TEST_ONEDRIVE }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -39,6 +43,11 @@ jobs:
       fail-fast: false
       matrix:
         dotnet: ['8', '10']
+    env:
+      # Client IDs of the registered Dropbox and Microsoft apps (repository variables; public, not secrets).
+      # MSBuild reads environment variables as properties: they become the built-in keys of the program.
+      DropboxAppKey: ${{ vars.DROPBOX_APP_KEY }}
+      OneDriveClientId: ${{ vars.ONEDRIVE_CLIENT_ID }}
     defaults:
       run:
         shell: pwsh

@@ -139,6 +139,7 @@ public partial class App : Application
         services.AddSingleton<ConnectionManager>();
         services.AddSingleton<Navigator>();
         services.AddSingleton<WindowService>();
+        services.AddSingleton<CloudApps>();
 
         services.AddSingleton<ConnectionsPageViewModel>();
         services.AddSingleton<BrowserPageViewModel>();

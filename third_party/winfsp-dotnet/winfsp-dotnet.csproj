@@ -9,6 +9,8 @@
     <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
     <AssemblyName>LanDrive.WinFsp</AssemblyName>
     <RootNamespace>Fsp</RootNamespace>
+    <!-- The binding derives the registry key and DLL name (winfsp-x64.dll) from its assembly's Product. -->
+    <Product>WinFsp</Product>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>

@@ -51,14 +51,14 @@ $wxs = @"
 Set-Content -LiteralPath $wxsPath -Value $wxs -Encoding utf8
 
 # Bundle extensions: added to the local cache (.wix in the current folder) and passed by the full path of their DLL,
-# because "wix extension list" may report the Bal package as "damaged" and then not resolve it by name.
+# because the Bal package of WiX 5 holds WixToolset.BootstrapperApplications.wixext.dll and is not resolved by its name.
 function Get-ExtensionPath([string]$Id, [string]$Version) {
     & $WixPath extension add "$Id/$Version" | Out-Host
     $roots = @((Join-Path (Get-Location) '.wix/extensions'), (Join-Path $HOME '.wix/extensions'))
     foreach ($root in $roots) {
         $folder = Join-Path $root "$Id/$Version"
         if (Test-Path $folder) {
-            $dll = Get-ChildItem -LiteralPath $folder -Recurse -Filter "$Id.dll" | Sort-Object FullName -Descending | Select-Object -First 1
+            $dll = Get-ChildItem -LiteralPath $folder -Recurse -Filter "*.wixext.dll" | Sort-Object FullName -Descending | Select-Object -First 1
             if ($dll) { return $dll.FullName }
             Get-ChildItem -LiteralPath $folder -Recurse | Select-Object -ExpandProperty FullName | Out-Host
         }
@@ -70,7 +70,7 @@ function Get-ExtensionPath([string]$Id, [string]$Version) {
         Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/$Id/$Version" -OutFile $nupkg
         Expand-Archive -LiteralPath $nupkg -DestinationPath $package -Force
     }
-    $dll = Get-ChildItem -LiteralPath $package -Recurse -Filter "$Id.dll" | Sort-Object FullName -Descending | Select-Object -First 1
+    $dll = Get-ChildItem -LiteralPath $package -Recurse -Filter "*.wixext.dll" | Sort-Object FullName -Descending | Select-Object -First 1
     if ($dll) { return $dll.FullName }
     Get-ChildItem -LiteralPath $package -Recurse | Select-Object -ExpandProperty FullName | Out-Host
     throw "The WiX extension $Id/$Version was not found"

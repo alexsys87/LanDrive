@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    The .NET binding of WinFsp (src/dotnet of https://github.com/winfsp/winfsp, commit ada6de1), compiled as is.
+    The .NET binding of WinFsp (src/dotnet of https://github.com/winfsp/winfsp, commit ada6de1) with one change, see README.md.
     It loads winfsp-x64.dll from the WinFsp installation at run time. License: GPLv3 with the FLOSS exception
     (License.txt), which allows its use in LanDrive (MIT).
   -->

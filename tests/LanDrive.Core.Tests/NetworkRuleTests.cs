@@ -19,6 +19,9 @@ internal sealed class FakeNetwork : INetworkEnvironment
 
 public class NetworkRuleTests
 {
+    private static readonly string[] InvalidLines = ["subnet:300.1.1.1/8", "gateway:home"];
+    private static readonly string[] HomeRules = ["network:HomeWiFi", "subnet:192.168.1.0/24"];
+
     [Theory]
     [InlineData("HomeWiFi", true)]
     [InlineData("homewifi", true)]
@@ -47,7 +50,7 @@ public class NetworkRuleTests
         Assert.True(rules[1].Negated);
         Assert.Equal(NetworkRuleKind.Subnet, rules[2].Kind);
         Assert.Equal("!adapter:*VPN*", rules[1].ToString());
-        Assert.Equal(new[] { "subnet:300.1.1.1/8", "gateway:home" }, NetworkRules.Invalid("ok\nsubnet:300.1.1.1/8\ngateway:home"));
+        Assert.Equal(InvalidLines, NetworkRules.Invalid("ok\nsubnet:300.1.1.1/8\ngateway:home"));
         Assert.False(NetworkRule.TryParse("subnet:10.0.0.0/33", out _));
     }
 
@@ -66,7 +69,7 @@ public class NetworkRuleTests
     [Fact]
     public void DescribesTheCurrentNetwork()
     {
-        Assert.Equal(new[] { "network:HomeWiFi", "subnet:192.168.1.0/24" }, NetworkRules.Describe(FakeNetwork.Home));
+        Assert.Equal(HomeRules, NetworkRules.Describe(FakeNetwork.Home));
         Assert.Contains("HomeWiFi", NetworkRules.Summary(FakeNetwork.Home));
     }
 

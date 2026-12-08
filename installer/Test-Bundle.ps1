@@ -1,0 +1,47 @@
+# Installs the setup bundle silently, checks that WinFsp and LanDrive are installed, optionally runs a mount test
+# with the installed program, then uninstalls LanDrive (WinFsp stays, as on users' computers). Needs administrator rights.
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$SetupPath,
+    [Parameter(Mandatory)][ValidateSet('8', '10')][string]$DotNetMajor,
+    [string[]]$MountTests = @(),
+    [string]$LogDirectory = 'artifacts/bundle-logs'
+)
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+$setup = (Resolve-Path -LiteralPath $SetupPath).Path
+New-Item -ItemType Directory -Force -Path $LogDirectory | Out-Null
+$logs = (Resolve-Path -LiteralPath $LogDirectory).Path
+
+function Invoke-Setup([string[]]$Arguments, [string]$Log) {
+    $p = Start-Process -FilePath $setup -ArgumentList ($Arguments + @('/log', (Join-Path $logs $Log))) -Wait -PassThru
+    if ($p.ExitCode -notin 0, 3010) { throw "setup $($Arguments -join ' ') failed with exit code $($p.ExitCode)" }
+}
+
+Invoke-Setup @('/install', '/quiet', '/norestart') 'install.log'
+$winfsp = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\WOW6432Node\WinFsp' -Name InstallDir -ErrorAction Stop).InstallDir
+if (-not (Test-Path (Join-Path $winfsp 'bin\winfsp-x64.dll'))) { throw "WinFsp is not installed ($winfsp)" }
+"WinFsp: $winfsp"
+$exe = Join-Path ${env:ProgramFiles} "LanDrive-net$DotNetMajor\LanDrive.exe"
+if (-not (Test-Path $exe)) { throw "LanDrive is not installed: $exe" }
+"LanDrive: $exe"
+
+$data = Join-Path $env:LOCALAPPDATA 'LanDrive'
+foreach ($server in $MountTests) {
+    "Mount test: $server"
+    $p = Start-Process -FilePath $exe -ArgumentList @('--mount-test', $server) -PassThru
+    $null = $p.Handle
+    if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "The mount test of $server did not finish" }
+    $log = Join-Path $data 'mount-test.log'
+    Get-Content $log -ErrorAction SilentlyContinue
+    Copy-Item $log (Join-Path $logs ("mount-test-" + ($server -replace '[^\w]+', '_') + ".log")) -ErrorAction SilentlyContinue
+    if ($p.ExitCode -ne 0) {
+        Get-Content (Join-Path $data 'error.log') -ErrorAction SilentlyContinue
+        throw "Mount test of $server failed with exit code $($p.ExitCode)"
+    }
+}
+
+Invoke-Setup @('/uninstall', '/quiet', '/norestart') 'uninstall.log'
+if (Test-Path $exe) { throw "LanDrive is still installed after uninstall: $exe" }
+"Uninstalled; WinFsp kept."

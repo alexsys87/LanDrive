@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- SFTP, SCP and FTP/FTPS on SSH.NET and FluentFTP; no UI, builds and is tested on any OS. -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RootNamespace>LanDrive.Protocols</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SSH.NET" />
+    <PackageReference Include="FluentFTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LanDrive.Core\LanDrive.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LanDrive.Protocols.Tests" />
+  </ItemGroup>
+
+</Project>

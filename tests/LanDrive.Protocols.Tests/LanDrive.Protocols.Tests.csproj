@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Protocol tests. Parsers are tested always; the contract tests run against real servers when their
+    addresses are given in environment variables (CI starts OpenSSH, pyftpdlib and WsgiDAV), otherwise they pass
+    without doing anything:
+      LANDRIVE_TEST_SFTP / LANDRIVE_TEST_SCP = host:port:user:password
+      LANDRIVE_TEST_FTP / LANDRIVE_TEST_FTPS = host:port:user:password   (FTPS: explicit TLS, self-signed is fine)
+      LANDRIVE_TEST_WEBDAV = http://host:port/
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <AnalysisLevel>latest-minimum</AnalysisLevel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LanDrive.Protocols\LanDrive.Protocols.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <!-- NotifyIcon for the tray icon. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>LanDrive</AssemblyName>
+    <RootNamespace>LanDrive.App</RootNamespace>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Only these satellite assemblies are copied (others come from referenced packages). -->
+    <SatelliteResourceLanguages>en;ru</SatelliteResourceLanguages>
+    <!-- CA1822: data-bound members must be instance members. CA1001: app-lifetime singletons. -->
+    <NoWarn>$(NoWarn);CA1822;CA1001;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Avoid ambiguities between WPF and WinForms types (Application, MessageBox, ...). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LanDrive.Core\LanDrive.Core.csproj" />
+    <ProjectReference Include="..\LanDrive.Protocols\LanDrive.Protocols.csproj" />
+    <ProjectReference Include="..\LanDrive.Mount\LanDrive.Mount.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\app.png" />
+  </ItemGroup>
+
+</Project>

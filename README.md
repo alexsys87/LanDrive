@@ -1,0 +1,128 @@
+# LanDrive
+
+Клиент **SFTP**, **SCP**, **FTP/FTPS**, **WebDAV** и [**LanMirror**](https://github.com/alexsys87/LanMirror) для Windows,
+который подключает серверы **как диски в Проводнике** (через [WinFsp](https://winfsp.dev/)) и **сам переподключается**,
+когда сервер пропадает и снова появляется. Интерфейс — WPF (.NET 8 и .NET 10) в стиле Fluent
+([WPF-UI](https://github.com/lepoco/wpfui)), светлая/тёмная тема, английский и русский языки.
+
+## Возможности
+
+**Протоколы**
+- **SFTP** (SSH.NET): пароль, `keyboard-interactive`, закрытые ключи OpenSSH/PuTTY с паролем; произвольный доступ к файлам,
+  `statvfs` для свободного места, keep-alive. Ключ сервера проверяется по отпечатку SHA-256: при первом подключении
+  LanDrive показывает отпечаток и подключается только после подтверждения; если ключ потом изменится — остановится.
+- **SCP** для серверов без SFTP (роутеры, встраиваемый Linux): файлы передаются по scp, папки читаются и меняются
+  командами оболочки (`find`/`stat`, `mkdir`, `mv`, `rm`, `df`), как в режиме SCP у WinSCP; поддерживается BusyBox.
+- **FTP и FTPS** (FluentFTP): явный и неявный TLS, пассивный и активный режим, кодировка имён (UTF-8, Windows-1251,
+  CP866, KOI8-R), пул соединений — Проводник может читать несколько файлов сразу. Самоподписанный сертификат можно
+  принять один раз (сохраняется его SHA-256).
+- **WebDAV** (Nextcloud, ownCloud, NAS, rclone serve, Apache/nginx): HTTP и HTTPS, Basic/Digest/NTLM, докачка `Range`,
+  время изменения файлов (`X-OC-Mtime`), квоты.
+- **LanMirror**: поиск серверов в локальной сети (кнопка «Найти LanMirror»), подключение по WebDAV (с записью, если
+  она включена в LanMirror), а если WebDAV выключен — по HTTP только для чтения; можно выбрать SFTP или FTP LanMirror.
+
+**Диски**
+- Каждое подключение — буква диска в Проводнике (выбранная или первая свободная), со значком и меткой; можно открыть
+  Проводник сразу после подключения. Диск виден как сетевой.
+- Чтение — потоком с нужного места (видео перематывается без скачивания всего файла). Запись — в локальную копию,
+  которая отправляется на сервер при закрытии файла; если отправить не удалось, копия сохраняется в папке
+  «Незагруженные файлы» и показывается уведомление.
+- Имена без учёта регистра, как привыкла Windows; кэш списков папок; режим «только чтение»; скрытие файлов на точку;
+  служебные `desktop.ini`/`Thumbs.db` не попадают на сервер.
+
+**Автоподключение**
+- Подключение при запуске программы и запуск вместе с Windows (свёрнутой в трей).
+- Пока сервер недоступен, LanDrive проверяет порт и повторяет попытки с растущей паузой; при изменении сети (Wi-Fi,
+  VPN, кабель) — сразу. Оборванное соединение замечается проверкой связи и восстанавливается само.
+- Буква диска остаётся, пока сервер недоступен (настраивается): обращения к ней в это время сразу завершаются ошибкой,
+  а не подвешивают Проводник; после переподключения диск снова работает.
+- Неверный пароль или непроверенный ключ останавливают попытки и показываются на карточке подключения.
+
+**Программа**
+- Страница «Файлы»: обзор сервера, загрузка и скачивание файлов и папок (и перетаскиванием из Проводника), новая папка,
+  переименование, удаление, отмена передачи.
+- Журнал событий (подключения, обрывы, ошибки) и при желании запись в файлы по дням.
+- Трей: открыть, подключить/отключить все, выход; уведомления. Одна копия программы.
+- Настройки: тайм-ауты, паузы повторов, проверка связи, keep-alive, число FTP-соединений, кэш папок, поведение дисков,
+  порты поиска LanMirror, автозапуск, трей, уведомления, журнал, тема, язык, обновления.
+- Пароли хранятся зашифрованными (DPAPI). Обновления из GitHub Releases с проверкой SHA-256.
+
+## Установка
+
+На странице [Releases](https://github.com/alexsys87/LanDrive/releases) для .NET 8 и .NET 10:
+
+| Файл | Что это |
+|---|---|
+| `LanDrive-netN-win-x64-setup.exe` | **рекомендуется**: ставит WinFsp (если его нет) и LanDrive |
+| `LanDrive-netN-win-x64.msi` | только LanDrive (WinFsp ставится отдельно или кнопкой в программе) |
+| `LanDrive-netN-win-x64-standalone.zip` | один `LanDrive.exe` без установки |
+| `LanDrive-netN-win-x64.zip` | обычная сборка, нужен .NET Desktop Runtime N |
+
+Без WinFsp программа работает (обзор файлов), а для дисков предлагает скачать WinFsp из
+[официального релиза](https://github.com/winfsp/winfsp/releases) с проверкой SHA-256. WinFsp не удаляется вместе
+с LanDrive: им могут пользоваться и другие программы (rclone, SSHFS-Win).
+
+## Подключение к LanMirror
+
+1. В LanMirror включите «Настройки → HTTP-сервер → WebDAV» (и «Изменение файлов через WebDAV», если нужна запись).
+2. В LanDrive нажмите «Найти LanMirror» — найденные серверы показываются с именем, выберите нужный.
+3. Способ подключения «Автоматически» сам выберет WebDAV или HTTP; диск появится в Проводнике.
+
+Если сервер выключили или ноутбук ушёл из сети, LanDrive дождётся сервера и подключится снова.
+
+## Сборка
+
+Нужны Windows 10/11 и .NET SDK 10 (для тестов под .NET 8 — ещё .NET 8 Runtime).
+
+```powershell
+dotnet build LanDrive.sln -c Release
+dotnet test tests/LanDrive.Core.Tests -c Release
+dotnet test tests/LanDrive.Protocols.Tests -c Release
+dotnet run --project src/LanDrive.App -f net10.0-windows
+```
+
+Структура:
+
+| Проект | Что внутри |
+|---|---|
+| `src/LanDrive.Core` | модели, WebDAV и LanMirror (только BCL), поиск LanMirror, логика диска (`DriveVolume`), автоподключение (`ConnectionSupervisor`) |
+| `src/LanDrive.Protocols` | SFTP и SCP (SSH.NET), FTP/FTPS (FluentFTP), фабрика подключений |
+| `src/LanDrive.Mount` | адаптер WinFsp, монтирование, установка WinFsp |
+| `src/LanDrive.App` | WPF-интерфейс, трей, настройки |
+| `third_party/winfsp-dotnet` | .NET-привязка WinFsp из исходников WinFsp |
+
+Тесты протоколов проверяют SFTP, SCP, FTP, FTPS и WebDAV на настоящих серверах, если заданы переменные окружения
+(`tests/servers/start-linux.sh` запускает OpenSSH, pyftpdlib и WsgiDAV и печатает их):
+
+```bash
+eval "$(sudo ./tests/servers/start-linux.sh | sed 's/^/export /')"
+dotnet test tests/LanDrive.Protocols.Tests
+```
+
+Проверка дисков без интерфейса: `LanDrive.exe --mount-test webdav:http://127.0.0.1:8081/` (или
+`ftp:host:port:user:password`) монтирует сервер, работает с файлами через обычные API Windows и пишет результат
+в `%LOCALAPPDATA%\LanDrive\mount-test.log`.
+
+### Установщики
+
+```powershell
+dotnet tool install --global wix --version 5.0.2
+wix extension add --global WixToolset.UI.wixext/5.0.2 WixToolset.Bal.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+dotnet publish src/LanDrive.App -f net10.0-windows -p:PublishProfile=win-x64-standalone -o publish/standalone
+./installer/Build-Msi.ps1 -PublishDirectory publish/standalone -DotNetMajor 10 -ProductVersion 0.1.0
+./installer/Build-Bundle.ps1 -MsiPath artifacts/LanDrive-net10-win-x64.msi -WinFspMsiPath winfsp-2.x.msi -DotNetMajor 10 -ProductVersion 0.1.0
+```
+
+### GitHub Actions
+
+- `build.yml` (push в `main`, pull request): тесты протоколов на настоящих серверах (Linux); сборка под .NET 8 и 10,
+  смоук-тест интерфейса, MSI с проверкой установки, setup с WinFsp: тихая установка, **монтирование WebDAV и FTP через
+  WinFsp и работа с файлами на диске**, удаление.
+- `release.yml` (тег `v1.2.3`): файлы релиза, `SHA256SUMS.txt`, релиз GitHub (тег с суффиксом — пред-релиз).
+
+## Лицензии
+
+LanDrive — MIT. Диски работают через WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos
+([github.com/winfsp/winfsp](https://github.com/winfsp/winfsp)), GPLv3 с исключением FLOSS; его .NET-привязка лежит
+в `third_party/winfsp-dotnet`. Также используются [SSH.NET](https://github.com/sshnet/SSH.NET) (MIT),
+[FluentFTP](https://github.com/robinrodricks/FluentFTP) (MIT), [WPF-UI](https://github.com/lepoco/wpfui) (MIT).

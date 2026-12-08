@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Title" xml:space="preserve"><value>LanDrive</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>Error</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Unit_B" xml:space="preserve"><value>B</value></data>
+  <data name="Unit_KB" xml:space="preserve"><value>KB</value></data>
+  <data name="Unit_MB" xml:space="preserve"><value>MB</value></data>
+  <data name="Unit_GB" xml:space="preserve"><value>GB</value></data>
+  <data name="Unit_TB" xml:space="preserve"><value>TB</value></data>
+  <data name="Settings_Header" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Settings_ThemeDescription" xml:space="preserve"><value>"System" follows the Windows setting</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>System</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_LanguageDescription" xml:space="preserve"><value>"System" uses the Windows display language</value></data>
+  <data name="Language_System" xml:space="preserve"><value>System</value></data>
+  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  <data name="Language_Russian" xml:space="preserve"><value>Русский</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>About</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Version {0} · .NET {1}</value></data>
+  <data name="Update_Section" xml:space="preserve"><value>Updates</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>LanDrive updates</value></data>
+  <data name="Update_Check" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>Checking GitHub for a new version…</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>You have the latest version ({0}).</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Version {0} is available ({1}).</value></data>
+  <data name="Update_AvailableNoAsset" xml:space="preserve"><value>Version {0} is available, but it has no "{1}" file for this build. Open the release page to choose a file.</value></data>
+  <data name="Update_Prerelease" xml:space="preserve"><value>pre-release</value></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>Could not check for updates: {0}</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Downloading {0}…</value></data>
+  <data name="Update_DownloadingProgress" xml:space="preserve"><value>Downloading {0}: {1} of {2}</value></data>
+  <data name="Update_DownloadFailed" xml:space="preserve"><value>Could not download the update: {0}</value></data>
+  <data name="Update_Cancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="Update_DownloadedInstaller" xml:space="preserve"><value>The installer is downloaded and its SHA-256 checked: {0}</value></data>
+  <data name="Update_DownloadedArchive" xml:space="preserve"><value>The archive is downloaded and its SHA-256 checked: {0}
+Close LanDrive and unpack the archive over the current copy.</value></data>
+  <data name="Update_Install" xml:space="preserve"><value>Install</value></data>
+  <data name="Update_InstallConfirmTitle" xml:space="preserve"><value>Install the update?</value></data>
+  <data name="Update_InstallConfirmMessage" xml:space="preserve"><value>LanDrive will close and the installer of the new version will start.</value></data>
+  <data name="Update_ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="Update_ReleaseNotes" xml:space="preserve"><value>What's new</value></data>
+  <data name="Update_CheckAutomatically" xml:space="preserve"><value>Check for updates at startup</value></data>
+  <data name="Update_CheckAutomaticallyDescription" xml:space="preserve"><value>At most once a day LanDrive asks GitHub whether a new release is out. Nothing is downloaded without your consent.</value></data>
+  <data name="Update_IncludePrereleases" xml:space="preserve"><value>Offer pre-release versions</value></data>
+  <data name="Update_IncludePrereleasesDescription" xml:space="preserve"><value>Also offer releases marked on GitHub as pre-release. They may be less stable.</value></data>
+  <data name="Settings_AboutText" xml:space="preserve"><value>Client for SFTP, SCP, FTP/FTPS, WebDAV and LanMirror servers that mounts them as Windows drives and reconnects by itself.</value></data>
+  <data name="Settings_WinFspNotice" xml:space="preserve"><value>Drives are provided by WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos.</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Nav_Connections" xml:space="preserve"><value>Connections</value></data>
+  <data name="Nav_Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Nav_Log" xml:space="preserve"><value>Log</value></data>
+  <data name="Protocol_Sftp" xml:space="preserve"><value>SFTP</value></data>
+  <data name="Protocol_Scp" xml:space="preserve"><value>SCP</value></data>
+  <data name="Protocol_Ftp" xml:space="preserve"><value>FTP / FTPS</value></data>
+  <data name="Protocol_WebDav" xml:space="preserve"><value>WebDAV</value></data>
+  <data name="Protocol_LanMirror" xml:space="preserve"><value>LanMirror</value></data>
+  <data name="FtpSecurity_None" xml:space="preserve"><value>None (plain FTP)</value></data>
+  <data name="FtpSecurity_Explicit" xml:space="preserve"><value>Explicit TLS (FTPES)</value></data>
+  <data name="FtpSecurity_Implicit" xml:space="preserve"><value>Implicit TLS (port 990)</value></data>
+  <data name="FtpMode_Passive" xml:space="preserve"><value>Passive</value></data>
+  <data name="FtpMode_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Transport_Auto" xml:space="preserve"><value>Automatic (WebDAV, else HTTP)</value></data>
+  <data name="Transport_WebDav" xml:space="preserve"><value>WebDAV</value></data>
+  <data name="Transport_Http" xml:space="preserve"><value>HTTP, read only</value></data>
+  <data name="Transport_Sftp" xml:space="preserve"><value>SFTP</value></data>
+  <data name="Transport_Ftp" xml:space="preserve"><value>FTP</value></data>
+  <data name="Encoding_Auto" xml:space="preserve"><value>UTF-8 (automatic)</value></data>
+  <data name="Encoding_1251" xml:space="preserve"><value>Windows-1251 (Cyrillic)</value></data>
+  <data name="Encoding_866" xml:space="preserve"><value>CP866 (DOS Cyrillic)</value></data>
+  <data name="Encoding_Koi8r" xml:space="preserve"><value>KOI8-R</value></data>
+  <data name="Encoding_Latin1" xml:space="preserve"><value>ISO-8859-1 (Latin)</value></data>
+  <data name="Drive_Auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Drive_Letter" xml:space="preserve"><value>{0}</value></data>
+  <data name="Connections_Header" xml:space="preserve"><value>Connections</value></data>
+  <data name="Connections_Summary" xml:space="preserve"><value>Connected: {0} of {1}</value></data>
+  <data name="Connections_Empty" xml:space="preserve"><value>No servers yet</value></data>
+  <data name="Connections_EmptyTitle" xml:space="preserve"><value>Add your first server</value></data>
+  <data name="Connections_EmptyText" xml:space="preserve"><value>Press "Add" for SFTP, SCP, FTP or WebDAV, or "Find LanMirror" to search the local network for LanMirror servers.</value></data>
+  <data name="Connections_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Connections_Discover" xml:space="preserve"><value>Find LanMirror</value></data>
+  <data name="Connections_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Connections_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Connections_RetryNow" xml:space="preserve"><value>Try now</value></data>
+  <data name="Connections_OpenDrive" xml:space="preserve"><value>Open the drive in Explorer</value></data>
+  <data name="Connections_Browse" xml:space="preserve"><value>Browse files</value></data>
+  <data name="Connections_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Connections_Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Connections_CopyName" xml:space="preserve"><value>{0} (copy)</value></data>
+  <data name="Connections_DeleteTitle" xml:space="preserve"><value>Delete "{0}"?</value></data>
+  <data name="Connections_DeleteMessage" xml:space="preserve"><value>The connection is closed, its drive is removed and the saved settings are deleted. Files on the server are not touched.</value></data>
+  <data name="Connections_TrustText" xml:space="preserve"><value>The server presented a key or certificate that is not trusted yet: {0}. Compare it with the server's real fingerprint before trusting it.</value></data>
+  <data name="Trust_Title" xml:space="preserve"><value>Trust this server?</value></data>
+  <data name="Trust_Message" xml:space="preserve"><value>"{0}" presented the fingerprint
+{1}
+Trust it only if it matches the server's real fingerprint. If the fingerprint changes later, LanDrive will stop and ask again.</value></data>
+  <data name="Trust_Accept" xml:space="preserve"><value>Trust and connect</value></data>
+  <data name="Status_Connected" xml:space="preserve"><value>Connected ({0})</value></data>
+  <data name="Status_Drive" xml:space="preserve"><value>drive {0}</value></data>
+  <data name="Status_NoDrive" xml:space="preserve"><value>no drive: {0}</value></data>
+  <data name="Status_DriveOffline" xml:space="preserve"><value>drive {0} waits for the server</value></data>
+  <data name="Status_Connecting" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="Status_Waiting" xml:space="preserve"><value>Server unavailable, waiting</value></data>
+  <data name="Status_WaitingRetry" xml:space="preserve"><value>Server unavailable, next try in {0} s</value></data>
+  <data name="Status_Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Status_Disconnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="WinFsp_Section" xml:space="preserve"><value>Drive driver</value></data>
+  <data name="WinFsp_MissingTitle" xml:space="preserve"><value>WinFsp is not installed</value></data>
+  <data name="WinFsp_MissingText" xml:space="preserve"><value>Servers can be browsed, but drives in Explorer need the free WinFsp driver. The LanDrive setup installs it; here it can be downloaded from its official GitHub release.</value></data>
+  <data name="WinFsp_Install" xml:space="preserve"><value>Install WinFsp</value></data>
+  <data name="WinFsp_Check" xml:space="preserve"><value>Check again</value></data>
+  <data name="WinFsp_Downloading" xml:space="preserve"><value>Downloading WinFsp…</value></data>
+  <data name="WinFsp_DownloadingProgress" xml:space="preserve"><value>Downloading WinFsp: {0}%</value></data>
+  <data name="WinFsp_Installed" xml:space="preserve"><value>WinFsp is installed. Drives will be mounted.</value></data>
+  <data name="WinFsp_NotInstalled" xml:space="preserve"><value>WinFsp is not installed: drives are not available</value></data>
+  <data name="WinFsp_InstalledVersion" xml:space="preserve"><value>WinFsp {0} is installed</value></data>
+  <data name="WinFsp_InstallFailed" xml:space="preserve"><value>Could not install WinFsp: {0}</value></data>
+  <data name="Editor_TitleNew" xml:space="preserve"><value>New connection</value></data>
+  <data name="Editor_TitleEdit" xml:space="preserve"><value>Connection settings</value></data>
+  <data name="Editor_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Editor_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Editor_NamePlaceholder" xml:space="preserve"><value>For example: Home NAS</value></data>
+  <data name="Editor_Protocol" xml:space="preserve"><value>Protocol</value></data>
+  <data name="Editor_Transport" xml:space="preserve"><value>How to connect to LanMirror</value></data>
+  <data name="Editor_TransportHint" xml:space="preserve"><value>WebDAV can write if "Change files over WebDAV" is on in LanMirror; SFTP needs the SFTP server on (port 2222), FTP is read only (port 2121).</value></data>
+  <data name="Editor_Host" xml:space="preserve"><value>Address</value></data>
+  <data name="Editor_HostPlaceholder" xml:space="preserve"><value>Name or IP address, e.g. 192.168.1.10</value></data>
+  <data name="Editor_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Editor_User" xml:space="preserve"><value>User name</value></data>
+  <data name="Editor_UserPlaceholder" xml:space="preserve"><value>Empty for anonymous access</value></data>
+  <data name="Editor_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Editor_RemotePath" xml:space="preserve"><value>Folder on the server</value></data>
+  <data name="Editor_RemotePathHint" xml:space="preserve"><value>Shown as the root of the drive. Empty — the home folder; "~/dir" — inside it.</value></data>
+  <data name="Editor_RemotePathHttpHint" xml:space="preserve"><value>Path of the WebDAV folder in the URL, e.g. /remote.php/dav/files/user (Nextcloud).</value></data>
+  <data name="Editor_SshSection" xml:space="preserve"><value>SSH</value></data>
+  <data name="Editor_PrivateKey" xml:space="preserve"><value>Private key (optional)</value></data>
+  <data name="Editor_PrivateKeyPlaceholder" xml:space="preserve"><value>OpenSSH or PuTTY key file</value></data>
+  <data name="Editor_Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Editor_PickKey" xml:space="preserve"><value>Private key</value></data>
+  <data name="Editor_KeyPassphrase" xml:space="preserve"><value>Key passphrase</value></data>
+  <data name="Editor_HostKey" xml:space="preserve"><value>Trusted host key</value></data>
+  <data name="Editor_HostKeyPlaceholder" xml:space="preserve"><value>Filled in after the first connection (SHA256:…)</value></data>
+  <data name="Editor_FtpSection" xml:space="preserve"><value>FTP</value></data>
+  <data name="Editor_FtpSecurity" xml:space="preserve"><value>Encryption</value></data>
+  <data name="Editor_FtpMode" xml:space="preserve"><value>Data connection</value></data>
+  <data name="Editor_Encoding" xml:space="preserve"><value>File names</value></data>
+  <data name="Editor_UseHttps" xml:space="preserve"><value>Use HTTPS</value></data>
+  <data name="Editor_Certificate" xml:space="preserve"><value>Trusted certificate (SHA-256)</value></data>
+  <data name="Editor_CertificatePlaceholder" xml:space="preserve"><value>For self-signed certificates; filled in when you trust the server</value></data>
+  <data name="Editor_IgnoreCertificate" xml:space="preserve"><value>Accept any certificate (insecure)</value></data>
+  <data name="Editor_DriveSection" xml:space="preserve"><value>Drive in Explorer</value></data>
+  <data name="Editor_WinFspMissing" xml:space="preserve"><value>WinFsp is not installed: the connection works, but no drive appears until it is installed.</value></data>
+  <data name="Editor_MountDrive" xml:space="preserve"><value>Mount as a drive</value></data>
+  <data name="Editor_DriveLetter" xml:space="preserve"><value>Drive letter</value></data>
+  <data name="Editor_VolumeLabel" xml:space="preserve"><value>Drive label</value></data>
+  <data name="Editor_ReadOnly" xml:space="preserve"><value>Read only</value></data>
+  <data name="Editor_OpenExplorer" xml:space="preserve"><value>Open Explorer when the drive appears</value></data>
+  <data name="Editor_BehaviourSection" xml:space="preserve"><value>Behaviour</value></data>
+  <data name="Editor_AutoConnect" xml:space="preserve"><value>Connect when LanDrive starts</value></data>
+  <data name="Editor_AutoReconnect" xml:space="preserve"><value>Reconnect automatically</value></data>
+  <data name="Editor_AutoReconnectHint" xml:space="preserve"><value>Waits while the server is unavailable and connects as soon as it answers; restores a broken connection.</value></data>
+  <data name="Editor_Test" xml:space="preserve"><value>Test connection</value></data>
+  <data name="Editor_Testing" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="Editor_TestOk" xml:space="preserve"><value>Works: {0}, {1} items in the folder, {2}.</value></data>
+  <data name="Editor_ReadWrite" xml:space="preserve"><value>read and write</value></data>
+  <data name="Editor_ReadOnlyAccess" xml:space="preserve"><value>read only</value></data>
+  <data name="Editor_TestTrusted" xml:space="preserve"><value>The server presented {0}. It is now trusted for this connection: check it and test again.</value></data>
+  <data name="Editor_TestFailed" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="Editor_HostRequired" xml:space="preserve"><value>Enter the server address.</value></data>
+  <data name="Editor_PortInvalid" xml:space="preserve"><value>The port must be a number from 1 to 65535.</value></data>
+  <data name="Discovery_Title" xml:space="preserve"><value>Find LanMirror servers</value></data>
+  <data name="Discovery_Text" xml:space="preserve"><value>LanDrive checks every address of the local networks of this computer for a LanMirror server.</value></data>
+  <data name="Discovery_Ports" xml:space="preserve"><value>Ports: {0} (change in Settings)</value></data>
+  <data name="Discovery_Scanning" xml:space="preserve"><value>Searching…</value></data>
+  <data name="Discovery_Found" xml:space="preserve"><value>Servers found: {0}</value></data>
+  <data name="Discovery_NothingFound" xml:space="preserve"><value>Nothing found. Check that LanMirror runs and that the firewall allows it.</value></data>
+  <data name="Discovery_Cancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="Discovery_Rescan" xml:space="preserve"><value>Search again</value></data>
+  <data name="Discovery_Select" xml:space="preserve"><value>Use</value></data>
+  <data name="Browser_Header" xml:space="preserve"><value>Files</value></data>
+  <data name="Browser_Up" xml:space="preserve"><value>Up</value></data>
+  <data name="Browser_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Browser_Upload" xml:space="preserve"><value>Upload</value></data>
+  <data name="Browser_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Browser_DownloadTo" xml:space="preserve"><value>Download to</value></data>
+  <data name="Browser_NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="Browser_NewFolderName" xml:space="preserve"><value>New folder</value></data>
+  <data name="Browser_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Browser_Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Browser_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Browser_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Browser_Modified" xml:space="preserve"><value>Modified</value></data>
+  <data name="Browser_NoConnection" xml:space="preserve"><value>Connect a server on the Connections page.</value></data>
+  <data name="Browser_Items" xml:space="preserve"><value>Items: {0}</value></data>
+  <data name="Browser_NItems" xml:space="preserve"><value>{0} items</value></data>
+  <data name="Browser_DeleteTitle" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="Browser_DeleteMessage" xml:space="preserve"><value>The files are deleted on the server; folders with all their content.</value></data>
+  <data name="Browser_Deleting" xml:space="preserve"><value>Deleting {0}…</value></data>
+  <data name="Browser_Uploading" xml:space="preserve"><value>Uploading {0}: {1} of {2}</value></data>
+  <data name="Browser_Downloading" xml:space="preserve"><value>Downloading {0}: {1} of {2}</value></data>
+  <data name="Browser_Done" xml:space="preserve"><value>Done.</value></data>
+  <data name="Browser_Cancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="Browser_Error" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="Log_Header" xml:space="preserve"><value>Log</value></data>
+  <data name="Log_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Log_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Log_OpenFolder" xml:space="preserve"><value>Log files</value></data>
+  <data name="Log_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Log_Level" xml:space="preserve"><value>Level</value></data>
+  <data name="Log_Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Log_Message" xml:space="preserve"><value>Message</value></data>
+  <data name="Log_Added" xml:space="preserve"><value>Connection added</value></data>
+  <data name="Log_Connecting" xml:space="preserve"><value>Connecting to {0}</value></data>
+  <data name="Log_Connected" xml:space="preserve"><value>Connected over {0}, drive {1}</value></data>
+  <data name="Log_MountFailed" xml:space="preserve"><value>The drive was not mounted: {0}</value></data>
+  <data name="Log_Waiting" xml:space="preserve"><value>Waiting for the server: {0}</value></data>
+  <data name="Log_Disconnected" xml:space="preserve"><value>Disconnected</value></data>
+  <data name="Notify_Connected" xml:space="preserve"><value>Connected: {0}</value></data>
+  <data name="Notify_Lost" xml:space="preserve"><value>The connection is lost; reconnecting when the server is back.</value></data>
+  <data name="Notify_UploadFailedTitle" xml:space="preserve"><value>A file was not uploaded</value></data>
+  <data name="Notify_UploadFailedText" xml:space="preserve"><value>{0}: {1}. A copy is saved: {2}</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Open LanDrive</value></data>
+  <data name="Tray_ConnectAll" xml:space="preserve"><value>Connect all</value></data>
+  <data name="Tray_DisconnectAll" xml:space="preserve"><value>Disconnect all</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Tray_StillRunning" xml:space="preserve"><value>LanDrive keeps the drives connected in the background. Exit from the tray icon menu.</value></data>
+  <data name="Settings_Program" xml:space="preserve"><value>Program</value></data>
+  <data name="Settings_Autostart" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="Settings_AutostartDescription" xml:space="preserve"><value>Starts minimized to the tray and connects the servers marked "connect at startup".</value></data>
+  <data name="Settings_StartMinimized" xml:space="preserve"><value>Start minimized</value></data>
+  <data name="Settings_StartMinimizedDescription" xml:space="preserve"><value>Show only the tray icon when LanDrive starts.</value></data>
+  <data name="Settings_CloseToTray" xml:space="preserve"><value>Close button minimizes to the tray</value></data>
+  <data name="Settings_CloseToTrayDescription" xml:space="preserve"><value>Drives stay connected while the window is closed.</value></data>
+  <data name="Settings_Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Settings_NotificationsDescription" xml:space="preserve"><value>When a server connects, disconnects or a file could not be uploaded.</value></data>
+  <data name="Settings_LogToFile" xml:space="preserve"><value>Write the log to files</value></data>
+  <data name="Settings_LogToFileDescription" xml:space="preserve"><value>One file per day in the data folder (logs). Useful to see when a server was unavailable.</value></data>
+  <data name="Settings_ConnectionSection" xml:space="preserve"><value>Connection</value></data>
+  <data name="Settings_ConnectTimeout" xml:space="preserve"><value>Connection timeout, s</value></data>
+  <data name="Settings_ConnectTimeoutDescription" xml:space="preserve"><value>How long to wait for a server to answer when connecting.</value></data>
+  <data name="Settings_OperationTimeout" xml:space="preserve"><value>Operation timeout, s</value></data>
+  <data name="Settings_OperationTimeoutDescription" xml:space="preserve"><value>Listing, renaming and similar requests that take longer count as a broken connection.</value></data>
+  <data name="Settings_RetryInitial" xml:space="preserve"><value>First retry after, s</value></data>
+  <data name="Settings_RetryInitialDescription" xml:space="preserve"><value>While a server is unavailable, the pause between attempts doubles from this value.</value></data>
+  <data name="Settings_RetryMax" xml:space="preserve"><value>Longest pause between retries, s</value></data>
+  <data name="Settings_RetryMaxDescription" xml:space="preserve"><value>A change of the network (Wi-Fi, VPN, cable) triggers a retry at once.</value></data>
+  <data name="Settings_HealthCheck" xml:space="preserve"><value>Connection check every, s</value></data>
+  <data name="Settings_HealthCheckDescription" xml:space="preserve"><value>A small request to notice a vanished server even when nothing is being done.</value></data>
+  <data name="Settings_KeepAlive" xml:space="preserve"><value>Keep-alive, s</value></data>
+  <data name="Settings_KeepAliveDescription" xml:space="preserve"><value>SSH keep-alive packets keep routers from dropping idle connections (0 — off).</value></data>
+  <data name="Settings_MaxFtpConnections" xml:space="preserve"><value>FTP connections per server</value></data>
+  <data name="Settings_MaxFtpConnectionsDescription" xml:space="preserve"><value>FTP transfers one file per connection: more connections let Explorer read several files at once.</value></data>
+  <data name="Settings_DriveSection" xml:space="preserve"><value>Drives</value></data>
+  <data name="Settings_KeepDrive" xml:space="preserve"><value>Keep the drive while the server is away</value></data>
+  <data name="Settings_KeepDriveDescription" xml:space="preserve"><value>The letter stays in Explorer and works again after reconnecting; meanwhile access fails quickly instead of hanging.</value></data>
+  <data name="Settings_DirectoryCache" xml:space="preserve"><value>Folder cache, s</value></data>
+  <data name="Settings_DirectoryCacheDescription" xml:space="preserve"><value>How long a folder listing is reused. Lower — changes made by others show up faster; higher — less traffic.</value></data>
+  <data name="Settings_HideDotFiles" xml:space="preserve"><value>Hide files starting with a dot</value></data>
+  <data name="Settings_HideDotFilesDescription" xml:space="preserve"><value>Unix hidden files (.git, .bashrc) get the Hidden attribute in Explorer.</value></data>
+  <data name="Settings_BlockSystemFiles" xml:space="preserve"><value>Do not create desktop.ini and Thumbs.db</value></data>
+  <data name="Settings_BlockSystemFilesDescription" xml:space="preserve"><value>Explorer's service files are not written to the server.</value></data>
+  <data name="Settings_Folders" xml:space="preserve"><value>Folders</value></data>
+  <data name="Settings_FoldersDescription" xml:space="preserve"><value>Files whose upload failed are kept so that nothing is lost.</value></data>
+  <data name="Settings_FailedUploads" xml:space="preserve"><value>Failed uploads</value></data>
+  <data name="Settings_DataFolder" xml:space="preserve"><value>Data folder</value></data>
+  <data name="Settings_LanMirrorSection" xml:space="preserve"><value>LanMirror</value></data>
+  <data name="Settings_LanMirrorPorts" xml:space="preserve"><value>Ports to search</value></data>
+  <data name="Settings_LanMirrorPortsDescription" xml:space="preserve"><value>HTTP ports of LanMirror servers, comma-separated (default 8080).</value></data>
+</root>

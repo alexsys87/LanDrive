@@ -1,0 +1,349 @@
+<Page
+    x:Class="LanDrive.App.Views.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:LanDrive.App.Localization"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    ScrollViewer.CanContentScroll="False">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,16,32,32" MaxWidth="900">
+            <TextBlock Margin="0,0,0,20" FontSize="26" FontWeight="SemiBold" Text="{loc:Tr Settings_Header}" />
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_Appearance}" />
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon DarkTheme24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_Theme}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_ThemeDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox MinWidth="180" DisplayMemberPath="Text" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon LocalLanguage24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_Language}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_LanguageDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox MinWidth="180" DisplayMemberPath="Text" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
+            </ui:CardControl>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_Program}" />
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Power24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_Autostart}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_AutostartDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding StartWithWindows}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon ArrowMinimize24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_StartMinimized}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_StartMinimizedDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding StartMinimized}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Dismiss24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_CloseToTray}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_CloseToTrayDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding CloseToTray}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Alert24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_Notifications}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_NotificationsDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding ShowNotifications}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon DocumentText24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_LogToFile}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_LogToFileDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding LogToFile}" />
+            </ui:CardControl>
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_ConnectionSection}" />
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Timer24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_ConnectTimeout}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_ConnectTimeoutDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:NumberBox Width="140" MaxDecimalPlaces="0" Maximum="120" Minimum="2" SpinButtonPlacementMode="Compact"
+                              Value="{Binding ConnectTimeout, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Clock24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_OperationTimeout}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_OperationTimeoutDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:NumberBox Width="140" MaxDecimalPlaces="0" Maximum="600" Minimum="5" SpinButtonPlacementMode="Compact"
+                              Value="{Binding OperationTimeout, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon ArrowRepeatAll24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_RetryInitial}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_RetryInitialDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:NumberBox Width="140" MaxDecimalPlaces="0" Maximum="600" Minimum="1" SpinButtonPlacementMode="Compact"
+                              Value="{Binding RetryInitial, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon ArrowRepeatAll24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_RetryMax}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_RetryMaxDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:NumberBox Width="140" MaxDecimalPlaces="0" Maximum="3600" Minimum="1" SpinButtonPlacementMode="Compact"
+                              Value="{Binding RetryMax, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon HeartPulse24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_HealthCheck}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_HealthCheckDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:NumberBox Width="140" MaxDecimalPlaces="0" Maximum="600" Minimum="5" SpinButtonPlacementMode="Compact"
+                              Value="{Binding HealthCheck, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon PlugConnected24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_KeepAlive}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_KeepAliveDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:NumberBox Width="140" MaxDecimalPlaces="0" Maximum="600" Minimum="0" SpinButtonPlacementMode="Compact"
+                              Value="{Binding KeepAlive, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon BranchFork24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_MaxFtpConnections}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_MaxFtpConnectionsDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:NumberBox Width="140" MaxDecimalPlaces="0" Maximum="16" Minimum="1" SpinButtonPlacementMode="Compact"
+                              Value="{Binding MaxFtpConnections, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_DriveSection}" />
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon HardDrive20}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_KeepDrive}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_KeepDriveDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding KeepDriveWhenOffline}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon FolderSync24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_DirectoryCache}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_DirectoryCacheDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:NumberBox Width="140" MaxDecimalPlaces="0" Maximum="3600" Minimum="0" SpinButtonPlacementMode="Compact"
+                              Value="{Binding DirectoryCache, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon EyeOff24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_HideDotFiles}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_HideDotFilesDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding HideDotFiles}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon ShieldError24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_BlockSystemFiles}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_BlockSystemFilesDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding BlockWindowsSystemFiles}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon Folder24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_Folders}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_FoldersDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:Button Margin="0,0,8,0" Command="{Binding OpenFailedUploadsCommand}" Content="{loc:Tr Settings_FailedUploads}" />
+                    <ui:Button Command="{Binding OpenDataFolderCommand}" Content="{loc:Tr Settings_DataFolder}" />
+                </StackPanel>
+            </ui:CardControl>
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_LanMirrorSection}" />
+            <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon Search24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_LanMirrorPorts}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_LanMirrorPortsDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:TextBox Width="180" Text="{Binding LanMirrorPorts, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr WinFsp_Section}" />
+            <ui:Card Margin="0,0,0,20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Grid.Column="0" Margin="0,2,16,0" VerticalAlignment="Top" FontSize="24" Symbol="HardDrive20" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="WinFsp" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding WinFspText}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding Connections.WinFspStatus}"
+                                   Visibility="{Binding Connections.WinFspStatus, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <ui:Button Margin="0,0,8,0" Command="{Binding Connections.InstallWinFspCommand}" Content="{loc:Tr WinFsp_Install}"
+                                   Visibility="{Binding Connections.WinFspMissing, Converter={StaticResource BoolToVisibility}}" />
+                        <ui:Button Command="{Binding OpenWinFspSiteCommand}" Content="winfsp.dev" Icon="{ui:SymbolIcon Open24}" />
+                    </StackPanel>
+                </Grid>
+            </ui:Card>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Update_Section}" />
+            <ui:Card Margin="0,0,0,4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Grid.Column="0" Margin="0,2,16,0" VerticalAlignment="Top" FontSize="24" Symbol="ArrowSyncCircle24" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{loc:Tr Update_Title}" />
+                        <TextBlock
+                            Style="{StaticResource SecondaryText}"
+                            Text="{Binding Updates.StatusText}"
+                            TextWrapping="Wrap"
+                            Visibility="{Binding Updates.StatusText, Converter={StaticResource NullToVisibility}}" />
+                        <ProgressBar
+                            Margin="0,8,0,0"
+                            IsIndeterminate="{Binding Updates.IsProgressIndeterminate}"
+                            Maximum="100"
+                            Visibility="{Binding Updates.IsBusy, Converter={StaticResource BoolToVisibility}}"
+                            Value="{Binding Updates.Progress}" />
+                        <WrapPanel Margin="0,8,0,0">
+                            <ui:Button
+                                Margin="0,0,8,0"
+                                Appearance="Primary"
+                                Command="{Binding DownloadUpdateCommand}"
+                                Content="{loc:Tr Update_Download}"
+                                Icon="{ui:SymbolIcon ArrowDownload24}"
+                                Visibility="{Binding Updates.CanDownload, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:Button
+                                Margin="0,0,8,0"
+                                Appearance="Primary"
+                                Command="{Binding InstallUpdateCommand}"
+                                Content="{loc:Tr Update_Install}"
+                                Icon="{ui:SymbolIcon Box24}">
+                                <ui:Button.Style>
+                                    <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding Updates.HasDownload}" Value="True" />
+                                                    <Condition Binding="{Binding Updates.IsInstaller}" Value="True" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:Button.Style>
+                            </ui:Button>
+                            <ui:Button
+                                Margin="0,0,8,0"
+                                Command="{Binding ShowUpdateInFolderCommand}"
+                                Content="{loc:Tr Update_ShowInFolder}"
+                                Icon="{ui:SymbolIcon FolderOpen24}"
+                                Visibility="{Binding Updates.HasDownload, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:Button
+                                Margin="0,0,8,0"
+                                Command="{Binding OpenReleasePageCommand}"
+                                Content="{loc:Tr Update_ReleaseNotes}"
+                                Icon="{ui:SymbolIcon Open24}"
+                                Visibility="{Binding Updates.HasRelease, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:Button
+                                Margin="0,0,8,0"
+                                Command="{Binding CancelUpdateCommand}"
+                                Content="{loc:Tr Cancel}"
+                                Visibility="{Binding Updates.IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <ui:Button
+                        Grid.Column="2"
+                        VerticalAlignment="Top"
+                        Command="{Binding CheckForUpdatesCommand}"
+                        Content="{loc:Tr Update_Check}" />
+                </Grid>
+            </ui:Card>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon CalendarSync24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Update_CheckAutomatically}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Update_CheckAutomaticallyDescription}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding Updates.CheckAutomatically}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon Beaker24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Update_IncludePrereleases}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Update_IncludePrereleasesDescription}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding Updates.IncludePrereleases}" />
+            </ui:CardControl>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_About}" />
+            <ui:Card>
+                <StackPanel Orientation="Horizontal">
+                    <Image Width="56" Height="56" Margin="0,0,16,0" VerticalAlignment="Top" Source="pack://application:,,,/Assets/app.png" />
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="LanDrive" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding VersionText}" />
+                        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{loc:Tr Settings_AboutText}" />
+                        <TextBlock Margin="0,8,0,0" Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_WinFspNotice}" />
+                        <TextBlock Margin="0,4,0,0">
+                            <Hyperlink Command="{Binding OpenRepositoryCommand}">github.com/alexsys87/LanDrive</Hyperlink>
+                            <Run Text="  ·  " />
+                            <Hyperlink Command="{Binding OpenWinFspRepositoryCommand}">github.com/winfsp/winfsp</Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </ui:Card>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

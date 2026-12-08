@@ -1,0 +1,120 @@
+<Page
+    x:Class="LanDrive.App.Views.Pages.ConnectionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:LanDrive.App.Localization"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    ScrollViewer.CanContentScroll="False">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,16,32,32" MaxWidth="1000">
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock FontSize="26" FontWeight="SemiBold" Text="{loc:Tr Connections_Header}" />
+                    <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{Binding SummaryText}" />
+                </StackPanel>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                    <ui:Button Margin="0,0,8,0" Appearance="Primary" Command="{Binding AddCommand}" Content="{loc:Tr Connections_Add}"
+                               Icon="{ui:SymbolIcon Add24}" />
+                    <ui:Button Margin="0,0,8,0" Command="{Binding DiscoverCommand}" Content="{loc:Tr Connections_Discover}" Icon="{ui:SymbolIcon Search24}" />
+                    <ui:Button Command="{Binding ConnectAllCommand}" Icon="{ui:SymbolIcon PlugConnected24}" ToolTip="{loc:Tr Tray_ConnectAll}" />
+                </WrapPanel>
+            </Grid>
+
+            <ui:InfoBar Margin="0,0,0,12" IsClosable="False" IsOpen="{Binding WinFspMissing, Mode=OneWay}" Severity="Warning"
+                        Title="{loc:Tr WinFsp_MissingTitle}" Message="{loc:Tr WinFsp_MissingText}" />
+            <StackPanel Margin="0,0,0,16" Orientation="Horizontal" Visibility="{Binding WinFspMissing, Converter={StaticResource BoolToVisibility}}">
+                <ui:Button Appearance="Primary" Command="{Binding InstallWinFspCommand}" Content="{loc:Tr WinFsp_Install}" Icon="{ui:SymbolIcon ArrowDownload24}" />
+                <ui:Button Margin="8,0,0,0" Command="{Binding RefreshWinFspCommand}" Content="{loc:Tr WinFsp_Check}" Icon="{ui:SymbolIcon ArrowClockwise24}" />
+                <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" Text="{Binding WinFspStatus}" />
+            </StackPanel>
+
+            <ui:Card Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Margin="8">
+                    <TextBlock FontWeight="SemiBold" Text="{loc:Tr Connections_EmptyTitle}" />
+                    <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{loc:Tr Connections_EmptyText}" />
+                </StackPanel>
+            </ui:Card>
+
+            <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:Card Margin="0,0,0,8" Padding="16,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid Grid.Column="0" Width="40" Margin="0,2,12,0" VerticalAlignment="Top">
+                                    <ui:SymbolIcon FontSize="28" Symbol="HardDrive20" />
+                                    <Ellipse Width="10" Height="10" Margin="0,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{DynamicResource TextFillColorDisabledBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                        <Setter Property="Fill" Value="#2EA043" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsWaiting}" Value="True">
+                                                        <Setter Property="Fill" Value="#D29922" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                        <Setter Property="Fill" Value="#E5534B" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                </Grid>
+                                <StackPanel Grid.Column="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock FontSize="15" FontWeight="SemiBold" Text="{Binding Name}" />
+                                        <Border Margin="8,0,0,0" Padding="6,1" VerticalAlignment="Center" Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                                CornerRadius="4">
+                                            <TextBlock FontSize="11" Text="{Binding ProtocolText}" />
+                                        </Border>
+                                        <Border Margin="6,0,0,0" Padding="6,1" VerticalAlignment="Center" Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                                CornerRadius="4" Visibility="{Binding HasDrive, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock FontSize="11" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" Text="{Binding MountPoint}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Margin="0,2,0,0" Style="{StaticResource SecondaryText}" Text="{Binding Address}" />
+                                    <TextBlock Margin="0,4,0,0" Text="{Binding StatusText}" TextWrapping="Wrap" />
+                                    <StackPanel Margin="0,8,0,0" Visibility="{Binding NeedsTrust, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding TrustText}" />
+                                        <ui:Button Margin="0,6,0,0" Appearance="Caution" Command="{Binding TrustCommand}" Content="{loc:Tr Trust_Accept}"
+                                                   Icon="{ui:SymbolIcon ShieldCheckmark24}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <WrapPanel Grid.Column="2" MaxWidth="320" Margin="12,0,0,0" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                    <ui:Button Margin="4,0,0,4" Appearance="Primary" Command="{Binding ConnectCommand}" Content="{loc:Tr Connections_Connect}"
+                                               Icon="{ui:SymbolIcon PlugConnected24}"
+                                               Visibility="{Binding IsActive, Converter={StaticResource InverseBoolToVisibility}}" />
+                                    <ui:Button Margin="4,0,0,4" Command="{Binding DisconnectCommand}" Content="{loc:Tr Connections_Disconnect}"
+                                               Icon="{ui:SymbolIcon PlugDisconnected24}"
+                                               Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}" />
+                                    <ui:Button Margin="4,0,0,4" Command="{Binding RetryNowCommand}" Icon="{ui:SymbolIcon ArrowClockwise24}"
+                                               ToolTip="{loc:Tr Connections_RetryNow}"
+                                               Visibility="{Binding IsWaiting, Converter={StaticResource BoolToVisibility}}" />
+                                    <ui:Button Margin="4,0,0,4" Command="{Binding OpenDriveCommand}" Icon="{ui:SymbolIcon FolderOpen24}"
+                                               ToolTip="{loc:Tr Connections_OpenDrive}" />
+                                    <ui:Button Margin="4,0,0,4" Command="{Binding BrowseCommand}" Icon="{ui:SymbolIcon DocumentFolder24}"
+                                               ToolTip="{loc:Tr Connections_Browse}" />
+                                    <ui:Button Margin="4,0,0,4" Command="{Binding EditCommand}" Icon="{ui:SymbolIcon Edit24}" ToolTip="{loc:Tr Connections_Edit}" />
+                                    <ui:Button Margin="4,0,0,4" Command="{Binding DuplicateCommand}" Icon="{ui:SymbolIcon Copy24}" ToolTip="{loc:Tr Connections_Duplicate}" />
+                                    <ui:Button Margin="4,0,0,4" Command="{Binding DeleteCommand}" Icon="{ui:SymbolIcon Delete24}" ToolTip="{loc:Tr Delete}" />
+                                </WrapPanel>
+                            </Grid>
+                        </ui:Card>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

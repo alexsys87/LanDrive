@@ -1,0 +1,208 @@
+<ui:FluentWindow
+    x:Class="LanDrive.App.Views.ConnectionEditorWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:LanDrive.App.Localization"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="{Binding Title}"
+    Width="680"
+    Height="760"
+    MinWidth="560"
+    MinHeight="480"
+    ExtendsContentIntoTitleBar="True"
+    ShowInTaskbar="False"
+    WindowBackdropType="Mica"
+    WindowStartupLocation="CenterOwner">
+    <ui:FluentWindow.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,10,0,4" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+            <Setter Property="Margin" Value="0,20,0,0" />
+        </Style>
+    </ui:FluentWindow.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Title="{Binding Title}" Grid.Row="0" ShowMaximize="False" ShowMinimize="False" />
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,4,24,16">
+                <!-- Server -->
+                <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Editor_Server}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="200" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_Name}" />
+                        <ui:TextBox PlaceholderText="{loc:Tr Editor_NamePlaceholder}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_Protocol}" />
+                        <ComboBox DisplayMemberPath="Text" ItemsSource="{Binding Protocols}" SelectedItem="{Binding SelectedProtocol}" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel Visibility="{Binding IsLanMirror, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_Transport}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox Grid.Column="0" DisplayMemberPath="Text" ItemsSource="{Binding Transports}" SelectedItem="{Binding SelectedTransport}" />
+                        <ui:Button Grid.Column="1" Margin="8,0,0,0" Command="{Binding DiscoverCommand}" Content="{loc:Tr Connections_Discover}"
+                                   Icon="{ui:SymbolIcon Search24}" />
+                    </Grid>
+                    <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{loc:Tr Editor_TransportHint}" />
+                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="120" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_Host}" />
+                        <ui:TextBox PlaceholderText="{loc:Tr Editor_HostPlaceholder}" Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_Port}" />
+                        <ui:TextBox PlaceholderText="{Binding PortPlaceholder}" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_User}" />
+                        <ui:TextBox PlaceholderText="{loc:Tr Editor_UserPlaceholder}" Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_Password}" />
+                        <ui:PasswordBox Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_RemotePath}" />
+                <ui:TextBox PlaceholderText="/" Text="{Binding RemotePath, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{Binding RemotePathHint}" />
+
+                <!-- SSH -->
+                <StackPanel Visibility="{Binding IsSsh, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Style="{StaticResource Section}" Text="{loc:Tr Editor_SshSection}" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_PrivateKey}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox Grid.Column="0" PlaceholderText="{loc:Tr Editor_PrivateKeyPlaceholder}"
+                                    Text="{Binding PrivateKeyPath, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:Button Grid.Column="1" Margin="8,0,0,0" Command="{Binding BrowseKeyCommand}" Content="{loc:Tr Editor_Browse}"
+                                   Icon="{ui:SymbolIcon FolderOpen24}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_KeyPassphrase}" />
+                    <ui:PasswordBox Password="{Binding KeyPassphrase, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_HostKey}" />
+                    <ui:TextBox PlaceholderText="{loc:Tr Editor_HostKeyPlaceholder}" Text="{Binding TrustedHostKey, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <!-- FTP -->
+                <StackPanel Visibility="{Binding IsFtp, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Style="{StaticResource Section}" Text="{loc:Tr Editor_FtpSection}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_FtpSecurity}" />
+                            <ComboBox DisplayMemberPath="Text" ItemsSource="{Binding FtpSecurities}" SelectedItem="{Binding SelectedFtpSecurity}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_FtpMode}" />
+                            <ComboBox DisplayMemberPath="Text" ItemsSource="{Binding FtpModes}" SelectedItem="{Binding SelectedFtpMode}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_Encoding}" />
+                            <ComboBox DisplayMemberPath="Text" ItemsSource="{Binding Encodings}" SelectedItem="{Binding SelectedEncoding}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <!-- HTTP -->
+                <StackPanel Visibility="{Binding IsHttp, Converter={StaticResource BoolToVisibility}}">
+                    <CheckBox Margin="0,14,0,0" Content="{loc:Tr Editor_UseHttps}" IsChecked="{Binding UseHttps}" />
+                </StackPanel>
+
+                <!-- TLS -->
+                <StackPanel Visibility="{Binding UsesTls, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_Certificate}" />
+                    <ui:TextBox PlaceholderText="{loc:Tr Editor_CertificatePlaceholder}" Text="{Binding TrustedCertificate, UpdateSourceTrigger=PropertyChanged}" />
+                    <CheckBox Margin="0,8,0,0" Content="{loc:Tr Editor_IgnoreCertificate}" IsChecked="{Binding IgnoreCertificateErrors}" />
+                </StackPanel>
+
+                <!-- Drive -->
+                <TextBlock Style="{StaticResource Section}" Text="{loc:Tr Editor_DriveSection}" />
+                <ui:InfoBar Margin="0,8,0,0" IsClosable="False" IsOpen="{Binding WinFspMissing, Mode=OneWay}" Message="{loc:Tr Editor_WinFspMissing}"
+                            Severity="Warning" />
+                <CheckBox Margin="0,8,0,0" Content="{loc:Tr Editor_MountDrive}" IsChecked="{Binding MountDrive}" />
+                <Grid IsEnabled="{Binding MountDrive}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_DriveLetter}" />
+                        <ComboBox DisplayMemberPath="Text" ItemsSource="{Binding DriveLetters}" SelectedItem="{Binding SelectedDriveLetter}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_VolumeLabel}" />
+                        <ui:TextBox PlaceholderText="{Binding Name}" Text="{Binding VolumeLabel, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+                <CheckBox Margin="0,8,0,0" Content="{loc:Tr Editor_ReadOnly}" IsChecked="{Binding ReadOnly}" />
+                <CheckBox Margin="0,4,0,0" Content="{loc:Tr Editor_OpenExplorer}" IsChecked="{Binding OpenExplorerOnMount}" IsEnabled="{Binding MountDrive}" />
+
+                <!-- Behaviour -->
+                <TextBlock Style="{StaticResource Section}" Text="{loc:Tr Editor_BehaviourSection}" />
+                <CheckBox Margin="0,8,0,0" Content="{loc:Tr Editor_AutoConnect}" IsChecked="{Binding AutoConnect}" />
+                <CheckBox Margin="0,4,0,0" Content="{loc:Tr Editor_AutoReconnect}" IsChecked="{Binding AutoReconnect}" />
+                <TextBlock Margin="28,0,0,0" Style="{StaticResource SecondaryText}" Text="{loc:Tr Editor_AutoReconnectHint}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Padding="24,12,24,16" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <ui:Button Command="{Binding TestCommand}" Content="{loc:Tr Editor_Test}" Icon="{ui:SymbolIcon PlugConnected24}" />
+                    <TextBlock Margin="0,6,0,0" Style="{StaticResource SecondaryText}" Text="{Binding TestResult}"
+                               Visibility="{Binding TestResult, Converter={StaticResource NullToVisibility}}" />
+                    <TextBlock Margin="0,6,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Text="{Binding ValidationError}"
+                               TextWrapping="Wrap" Visibility="{Binding ValidationError, Converter={StaticResource NullToVisibility}}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Top" Orientation="Horizontal">
+                    <ui:Button Margin="0,0,8,0" Appearance="Primary" Click="OnSave" Content="{loc:Tr Save}" IsDefault="True" />
+                    <ui:Button Click="OnCancel" Content="{loc:Tr Cancel}" IsCancel="True" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

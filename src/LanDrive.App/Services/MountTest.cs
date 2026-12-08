@@ -1,0 +1,140 @@
+using System.IO;
+using System.Security.Cryptography;
+using LanDrive.Core.Connections;
+using LanDrive.Core.Vfs;
+using LanDrive.Mount;
+using LanDrive.Protocols;
+
+namespace LanDrive.App.Services;
+
+/// <summary>
+/// "--mount-test &lt;server&gt;": mounts a server through WinFsp without UI and exercises the drive with ordinary
+/// file APIs (create, write, random read, append, rename, list, delete), then unmounts. Used by CI with
+/// WsgiDAV and pyftpdlib. Server: "webdav:http://host:port/" or "ftp:host:port:user:password" (also "sftp:").
+/// Writes %LOCALAPPDATA%\LanDrive\mount-test.log; the exit code is the result (0 = passed).
+/// </summary>
+public static class MountTest
+{
+    public const string Argument = "--mount-test";
+
+    public static string LogPath => Path.Combine(SettingsService.DataFolder, "mount-test.log");
+
+    public static ConnectionProfile Parse(string spec)
+    {
+        int colon = spec.IndexOf(':');
+        string kind = spec[..colon].ToLowerInvariant();
+        string rest = spec[(colon + 1)..];
+        if (kind == "webdav")
+        {
+            var uri = new Uri(rest);
+            return new ConnectionProfile { Name = "Mount test", Protocol = RemoteProtocol.WebDav, Host = uri.Host, Port = uri.Port, UseHttps = uri.Scheme == "https", RemotePath = uri.AbsolutePath };
+        }
+        var p = rest.Split(':', 4);
+        return new ConnectionProfile
+        {
+            Name = "Mount test",
+            Protocol = kind switch { "sftp" => RemoteProtocol.Sftp, "scp" => RemoteProtocol.Scp, _ => RemoteProtocol.Ftp },
+            Host = p[0], Port = int.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture), UserName = p[2],
+            ProtectedPassword = p.Length > 3 ? p[3] : null,
+        };
+    }
+
+    public static async Task<int> RunAsync(string spec)
+    {
+        var log = new List<string>();
+        void Step(string text) => log.Add($"{DateTime.Now:HH:mm:ss.fff} {text}");
+        string temp = Path.Combine(Path.GetTempPath(), "landrive-mount-test");
+        ConnectionSupervisor? supervisor = null;
+        try
+        {
+            if (!WinFspSetup.IsInstalled) throw new InvalidOperationException("WinFsp is not installed");
+            Step($"WinFsp {WinFspSetup.InstalledVersion}");
+            var profile = Parse(spec);
+            var mounter = new WinFspMounter();
+            mounter.OperationFailed += (_, ex) => Step("drive error: " + ex.Message);
+            supervisor = new ConnectionSupervisor(profile, new RemoteFileSystemFactory(new PlainSecretProtector()), new TcpReachability(), mounter,
+                () => new ConnectionOptions(), s => new DriveVolume(s, new DriveVolumeOptions
+                {
+                    CacheDirectory = Path.Combine(temp, "cache"),
+                    FailedUploadsDirectory = Path.Combine(temp, "failed"),
+                    DirectoryCacheTtl = TimeSpan.FromSeconds(2),
+                }));
+            supervisor.Start();
+            var until = DateTime.UtcNow.AddSeconds(60);
+            while (supervisor.MountPoint is null)
+            {
+                if (supervisor.State == ConnectionState.Error || supervisor.MountError is not null || DateTime.UtcNow > until)
+                    throw new InvalidOperationException($"Not mounted: {supervisor.State} {supervisor.LastError} {supervisor.MountError}");
+                await Task.Delay(200);
+            }
+            string root = supervisor.MountPoint + "\\";
+            Step($"mounted {root} over {supervisor.Transport}");
+
+            var drive = new DriveInfo(root);
+            Step($"drive: {drive.DriveFormat}, {drive.TotalSize} bytes, label \"{drive.VolumeLabel}\"");
+
+            string dir = Path.Combine(root, "landrive-mount-test-" + Guid.NewGuid().ToString("N")[..6]);
+            Directory.CreateDirectory(dir);
+            Check(Directory.Exists(dir), "folder created");
+
+            var data = RandomNumberGenerator.GetBytes(3 * 1024 * 1024 + 123);
+            string file = Path.Combine(dir, "Данные файла.bin");
+            await File.WriteAllBytesAsync(file, data);
+            Check(new FileInfo(file).Length == data.Length, "length after write");
+            Check((await File.ReadAllBytesAsync(file)).AsSpan().SequenceEqual(data), "content read back");
+            Step("write and read back");
+
+            using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read))
+            {
+                var buffer = new byte[4096];
+                fs.Position = 2_000_000;
+                int n = await fs.ReadAtLeastAsync(buffer, buffer.Length);
+                Check(n == buffer.Length && buffer.AsSpan().SequenceEqual(data.AsSpan(2_000_000, 4096)), "random read");
+            }
+            Step("random read");
+
+            using (var fs = new FileStream(file, FileMode.Append, FileAccess.Write))
+                await fs.WriteAsync("tail"u8.ToArray());
+            var appended = await File.ReadAllBytesAsync(file);
+            Check(appended.Length == data.Length + 4 && appended.AsSpan(data.Length).SequenceEqual("tail"u8), "append");
+            Step("append");
+
+            string renamed = Path.Combine(dir, "renamed.bin");
+            File.Move(file, renamed);
+            Check(!File.Exists(file) && File.Exists(renamed), "rename");
+            File.WriteAllText(Path.Combine(dir, "small.txt"), "hello");
+            var names = Directory.GetFiles(dir).Select(Path.GetFileName).OrderBy(n => n).ToArray();
+            Check(names.SequenceEqual(new[] { "renamed.bin", "small.txt" }), "listing: " + string.Join(", ", names));
+            Check(File.ReadAllText(Path.Combine(dir, "SMALL.TXT")) == "hello", "case-insensitive open");
+            Step("rename, list, case-insensitive names");
+
+            File.Delete(renamed);
+            File.Delete(Path.Combine(dir, "small.txt"));
+            Directory.Delete(dir);
+            Check(!Directory.Exists(dir), "folder deleted");
+            Step("delete");
+
+            await supervisor.StopAsync();
+            Check(!Directory.Exists(root), "unmounted");
+            Step("unmounted");
+            Step("PASSED");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Step("FAILED: " + ex);
+            return 1;
+        }
+        finally
+        {
+            if (supervisor is not null) await supervisor.StopAsync();
+            Directory.CreateDirectory(SettingsService.DataFolder);
+            await File.WriteAllLinesAsync(LogPath, log);
+        }
+    }
+
+    private static void Check(bool condition, string what)
+    {
+        if (!condition) throw new InvalidOperationException("Check failed: " + what);
+    }
+}

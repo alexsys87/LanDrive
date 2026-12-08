@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Title" xml:space="preserve"><value>LanDrive</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Настройки</value></data>
+  <data name="Unit_B" xml:space="preserve"><value>Б</value></data>
+  <data name="Unit_KB" xml:space="preserve"><value>КБ</value></data>
+  <data name="Unit_MB" xml:space="preserve"><value>МБ</value></data>
+  <data name="Unit_GB" xml:space="preserve"><value>ГБ</value></data>
+  <data name="Unit_TB" xml:space="preserve"><value>ТБ</value></data>
+  <data name="Settings_Header" xml:space="preserve"><value>Настройки</value></data>
+  <data name="Settings_Appearance" xml:space="preserve"><value>Оформление</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Тема</value></data>
+  <data name="Settings_ThemeDescription" xml:space="preserve"><value>«Системная» следует настройке Windows</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>Системная</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Светлая</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Тёмная</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Язык</value></data>
+  <data name="Settings_LanguageDescription" xml:space="preserve"><value>«Системный» использует язык интерфейса Windows</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Системный</value></data>
+  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  <data name="Language_Russian" xml:space="preserve"><value>Русский</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>О программе</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Версия {0} · .NET {1}</value></data>
+  <data name="Update_Section" xml:space="preserve"><value>Обновления</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>Обновления LanDrive</value></data>
+  <data name="Update_Check" xml:space="preserve"><value>Проверить обновления</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>Поиск новой версии на GitHub…</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Установлена последняя версия ({0}).</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Доступна версия {0} ({1}).</value></data>
+  <data name="Update_AvailableNoAsset" xml:space="preserve"><value>Доступна версия {0}, но в ней нет файла «{1}» для этой сборки. Откройте страницу релиза, чтобы выбрать файл.</value></data>
+  <data name="Update_Prerelease" xml:space="preserve"><value>предварительная</value></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>Не удалось проверить обновления: {0}</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>Скачать</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Загрузка {0}…</value></data>
+  <data name="Update_DownloadingProgress" xml:space="preserve"><value>Загрузка {0}: {1} из {2}</value></data>
+  <data name="Update_DownloadFailed" xml:space="preserve"><value>Не удалось скачать обновление: {0}</value></data>
+  <data name="Update_Cancelled" xml:space="preserve"><value>Отменено.</value></data>
+  <data name="Update_DownloadedInstaller" xml:space="preserve"><value>Установщик скачан, SHA-256 проверена: {0}</value></data>
+  <data name="Update_DownloadedArchive" xml:space="preserve"><value>Архив скачан, SHA-256 проверена: {0}
+Закройте LanDrive и распакуйте архив поверх текущей копии.</value></data>
+  <data name="Update_Install" xml:space="preserve"><value>Установить</value></data>
+  <data name="Update_InstallConfirmTitle" xml:space="preserve"><value>Установить обновление?</value></data>
+  <data name="Update_InstallConfirmMessage" xml:space="preserve"><value>LanDrive закроется, и запустится установщик новой версии.</value></data>
+  <data name="Update_ShowInFolder" xml:space="preserve"><value>Показать в папке</value></data>
+  <data name="Update_ReleaseNotes" xml:space="preserve"><value>Что нового</value></data>
+  <data name="Update_CheckAutomatically" xml:space="preserve"><value>Проверять обновления при запуске</value></data>
+  <data name="Update_CheckAutomaticallyDescription" xml:space="preserve"><value>Не чаще раза в сутки LanDrive спрашивает у GitHub, вышел ли новый релиз. Без вашего согласия ничего не скачивается.</value></data>
+  <data name="Update_IncludePrereleases" xml:space="preserve"><value>Предлагать предварительные версии</value></data>
+  <data name="Update_IncludePrereleasesDescription" xml:space="preserve"><value>Предлагать и релизы, отмеченные на GitHub как предварительные. Они могут быть менее стабильны.</value></data>
+  <data name="Settings_AboutText" xml:space="preserve"><value>Клиент серверов SFTP, SCP, FTP/FTPS, WebDAV и LanMirror: подключает их как диски Windows и сам переподключается.</value></data>
+  <data name="Settings_WinFspNotice" xml:space="preserve"><value>Диски работают через WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos.</value></data>
+  <data name="Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Delete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Nav_Connections" xml:space="preserve"><value>Подключения</value></data>
+  <data name="Nav_Files" xml:space="preserve"><value>Файлы</value></data>
+  <data name="Nav_Log" xml:space="preserve"><value>Журнал</value></data>
+  <data name="Protocol_Sftp" xml:space="preserve"><value>SFTP</value></data>
+  <data name="Protocol_Scp" xml:space="preserve"><value>SCP</value></data>
+  <data name="Protocol_Ftp" xml:space="preserve"><value>FTP / FTPS</value></data>
+  <data name="Protocol_WebDav" xml:space="preserve"><value>WebDAV</value></data>
+  <data name="Protocol_LanMirror" xml:space="preserve"><value>LanMirror</value></data>
+  <data name="FtpSecurity_None" xml:space="preserve"><value>Нет (обычный FTP)</value></data>
+  <data name="FtpSecurity_Explicit" xml:space="preserve"><value>Явный TLS (FTPES)</value></data>
+  <data name="FtpSecurity_Implicit" xml:space="preserve"><value>Неявный TLS (порт 990)</value></data>
+  <data name="FtpMode_Passive" xml:space="preserve"><value>Пассивный</value></data>
+  <data name="FtpMode_Active" xml:space="preserve"><value>Активный</value></data>
+  <data name="Transport_Auto" xml:space="preserve"><value>Автоматически (WebDAV, иначе HTTP)</value></data>
+  <data name="Transport_WebDav" xml:space="preserve"><value>WebDAV</value></data>
+  <data name="Transport_Http" xml:space="preserve"><value>HTTP, только чтение</value></data>
+  <data name="Transport_Sftp" xml:space="preserve"><value>SFTP</value></data>
+  <data name="Transport_Ftp" xml:space="preserve"><value>FTP</value></data>
+  <data name="Encoding_Auto" xml:space="preserve"><value>UTF-8 (автоматически)</value></data>
+  <data name="Encoding_1251" xml:space="preserve"><value>Windows-1251 (кириллица)</value></data>
+  <data name="Encoding_866" xml:space="preserve"><value>CP866 (кириллица DOS)</value></data>
+  <data name="Encoding_Koi8r" xml:space="preserve"><value>KOI8-R</value></data>
+  <data name="Encoding_Latin1" xml:space="preserve"><value>ISO-8859-1 (латиница)</value></data>
+  <data name="Drive_Auto" xml:space="preserve"><value>Автоматически</value></data>
+  <data name="Drive_Letter" xml:space="preserve"><value>{0}</value></data>
+  <data name="Connections_Header" xml:space="preserve"><value>Подключения</value></data>
+  <data name="Connections_Summary" xml:space="preserve"><value>Подключено: {0} из {1}</value></data>
+  <data name="Connections_Empty" xml:space="preserve"><value>Серверов пока нет</value></data>
+  <data name="Connections_EmptyTitle" xml:space="preserve"><value>Добавьте первый сервер</value></data>
+  <data name="Connections_EmptyText" xml:space="preserve"><value>Нажмите «Добавить» для SFTP, SCP, FTP или WebDAV или «Найти LanMirror», чтобы найти серверы LanMirror в локальной сети.</value></data>
+  <data name="Connections_Add" xml:space="preserve"><value>Добавить</value></data>
+  <data name="Connections_Discover" xml:space="preserve"><value>Найти LanMirror</value></data>
+  <data name="Connections_Connect" xml:space="preserve"><value>Подключить</value></data>
+  <data name="Connections_Disconnect" xml:space="preserve"><value>Отключить</value></data>
+  <data name="Connections_RetryNow" xml:space="preserve"><value>Попробовать сейчас</value></data>
+  <data name="Connections_OpenDrive" xml:space="preserve"><value>Открыть диск в проводнике</value></data>
+  <data name="Connections_Browse" xml:space="preserve"><value>Обзор файлов</value></data>
+  <data name="Connections_Edit" xml:space="preserve"><value>Изменить</value></data>
+  <data name="Connections_Duplicate" xml:space="preserve"><value>Копировать</value></data>
+  <data name="Connections_CopyName" xml:space="preserve"><value>{0} (копия)</value></data>
+  <data name="Connections_DeleteTitle" xml:space="preserve"><value>Удалить «{0}»?</value></data>
+  <data name="Connections_DeleteMessage" xml:space="preserve"><value>Подключение закроется, диск будет отключён, сохранённые настройки удалены. Файлы на сервере не затрагиваются.</value></data>
+  <data name="Connections_TrustText" xml:space="preserve"><value>Сервер предъявил ключ или сертификат, которому ещё нет доверия: {0}. Сверьте его с настоящим отпечатком сервера, прежде чем доверять.</value></data>
+  <data name="Trust_Title" xml:space="preserve"><value>Доверять этому серверу?</value></data>
+  <data name="Trust_Message" xml:space="preserve"><value>«{0}» предъявил отпечаток
+{1}
+Доверяйте, только если он совпадает с настоящим отпечатком сервера. Если позже отпечаток изменится, LanDrive остановится и спросит снова.</value></data>
+  <data name="Trust_Accept" xml:space="preserve"><value>Доверять и подключить</value></data>
+  <data name="Status_Connected" xml:space="preserve"><value>Подключено ({0})</value></data>
+  <data name="Status_Drive" xml:space="preserve"><value>диск {0}</value></data>
+  <data name="Status_NoDrive" xml:space="preserve"><value>без диска: {0}</value></data>
+  <data name="Status_DriveOffline" xml:space="preserve"><value>диск {0} ждёт сервер</value></data>
+  <data name="Status_Connecting" xml:space="preserve"><value>Подключение…</value></data>
+  <data name="Status_Waiting" xml:space="preserve"><value>Сервер недоступен, ожидание</value></data>
+  <data name="Status_WaitingRetry" xml:space="preserve"><value>Сервер недоступен, повтор через {0} с</value></data>
+  <data name="Status_Error" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="Status_Disconnected" xml:space="preserve"><value>Не подключено</value></data>
+  <data name="WinFsp_Section" xml:space="preserve"><value>Драйвер дисков</value></data>
+  <data name="WinFsp_MissingTitle" xml:space="preserve"><value>WinFsp не установлен</value></data>
+  <data name="WinFsp_MissingText" xml:space="preserve"><value>Файлы на серверах доступны и так, но для дисков в проводнике нужен бесплатный драйвер WinFsp. Установщик LanDrive ставит его сам; здесь его можно скачать из официального релиза на GitHub.</value></data>
+  <data name="WinFsp_Install" xml:space="preserve"><value>Установить WinFsp</value></data>
+  <data name="WinFsp_Check" xml:space="preserve"><value>Проверить снова</value></data>
+  <data name="WinFsp_Downloading" xml:space="preserve"><value>Загрузка WinFsp…</value></data>
+  <data name="WinFsp_DownloadingProgress" xml:space="preserve"><value>Загрузка WinFsp: {0}%</value></data>
+  <data name="WinFsp_Installed" xml:space="preserve"><value>WinFsp установлен. Диски будут подключены.</value></data>
+  <data name="WinFsp_NotInstalled" xml:space="preserve"><value>WinFsp не установлен: диски недоступны</value></data>
+  <data name="WinFsp_InstalledVersion" xml:space="preserve"><value>Установлен WinFsp {0}</value></data>
+  <data name="WinFsp_InstallFailed" xml:space="preserve"><value>Не удалось установить WinFsp: {0}</value></data>
+  <data name="Editor_TitleNew" xml:space="preserve"><value>Новое подключение</value></data>
+  <data name="Editor_TitleEdit" xml:space="preserve"><value>Настройки подключения</value></data>
+  <data name="Editor_Server" xml:space="preserve"><value>Сервер</value></data>
+  <data name="Editor_Name" xml:space="preserve"><value>Название</value></data>
+  <data name="Editor_NamePlaceholder" xml:space="preserve"><value>Например: Домашний NAS</value></data>
+  <data name="Editor_Protocol" xml:space="preserve"><value>Протокол</value></data>
+  <data name="Editor_Transport" xml:space="preserve"><value>Как подключаться к LanMirror</value></data>
+  <data name="Editor_TransportHint" xml:space="preserve"><value>WebDAV может записывать, если в LanMirror включено «Изменение файлов через WebDAV»; для SFTP нужен включённый SFTP-сервер (порт 2222), FTP — только чтение (порт 2121).</value></data>
+  <data name="Editor_Host" xml:space="preserve"><value>Адрес</value></data>
+  <data name="Editor_HostPlaceholder" xml:space="preserve"><value>Имя или IP-адрес, например 192.168.1.10</value></data>
+  <data name="Editor_Port" xml:space="preserve"><value>Порт</value></data>
+  <data name="Editor_User" xml:space="preserve"><value>Пользователь</value></data>
+  <data name="Editor_UserPlaceholder" xml:space="preserve"><value>Пусто для анонимного входа</value></data>
+  <data name="Editor_Password" xml:space="preserve"><value>Пароль</value></data>
+  <data name="Editor_RemotePath" xml:space="preserve"><value>Папка на сервере</value></data>
+  <data name="Editor_RemotePathHint" xml:space="preserve"><value>Будет корнем диска. Пусто — домашняя папка; «~/папка» — внутри неё.</value></data>
+  <data name="Editor_RemotePathHttpHint" xml:space="preserve"><value>Путь к папке WebDAV в адресе, например /remote.php/dav/files/user (Nextcloud).</value></data>
+  <data name="Editor_SshSection" xml:space="preserve"><value>SSH</value></data>
+  <data name="Editor_PrivateKey" xml:space="preserve"><value>Закрытый ключ (необязательно)</value></data>
+  <data name="Editor_PrivateKeyPlaceholder" xml:space="preserve"><value>Файл ключа OpenSSH или PuTTY</value></data>
+  <data name="Editor_Browse" xml:space="preserve"><value>Обзор…</value></data>
+  <data name="Editor_PickKey" xml:space="preserve"><value>Закрытый ключ</value></data>
+  <data name="Editor_KeyPassphrase" xml:space="preserve"><value>Пароль ключа</value></data>
+  <data name="Editor_HostKey" xml:space="preserve"><value>Доверенный ключ сервера</value></data>
+  <data name="Editor_HostKeyPlaceholder" xml:space="preserve"><value>Заполняется после первого подключения (SHA256:…)</value></data>
+  <data name="Editor_FtpSection" xml:space="preserve"><value>FTP</value></data>
+  <data name="Editor_FtpSecurity" xml:space="preserve"><value>Шифрование</value></data>
+  <data name="Editor_FtpMode" xml:space="preserve"><value>Соединение данных</value></data>
+  <data name="Editor_Encoding" xml:space="preserve"><value>Имена файлов</value></data>
+  <data name="Editor_UseHttps" xml:space="preserve"><value>Использовать HTTPS</value></data>
+  <data name="Editor_Certificate" xml:space="preserve"><value>Доверенный сертификат (SHA-256)</value></data>
+  <data name="Editor_CertificatePlaceholder" xml:space="preserve"><value>Для самоподписанных сертификатов; заполняется, когда вы доверяете серверу</value></data>
+  <data name="Editor_IgnoreCertificate" xml:space="preserve"><value>Принимать любой сертификат (небезопасно)</value></data>
+  <data name="Editor_DriveSection" xml:space="preserve"><value>Диск в проводнике</value></data>
+  <data name="Editor_WinFspMissing" xml:space="preserve"><value>WinFsp не установлен: подключение работает, но диск появится только после его установки.</value></data>
+  <data name="Editor_MountDrive" xml:space="preserve"><value>Подключать как диск</value></data>
+  <data name="Editor_DriveLetter" xml:space="preserve"><value>Буква диска</value></data>
+  <data name="Editor_VolumeLabel" xml:space="preserve"><value>Метка диска</value></data>
+  <data name="Editor_ReadOnly" xml:space="preserve"><value>Только чтение</value></data>
+  <data name="Editor_OpenExplorer" xml:space="preserve"><value>Открывать проводник, когда диск появится</value></data>
+  <data name="Editor_BehaviourSection" xml:space="preserve"><value>Поведение</value></data>
+  <data name="Editor_AutoConnect" xml:space="preserve"><value>Подключать при запуске LanDrive</value></data>
+  <data name="Editor_AutoReconnect" xml:space="preserve"><value>Переподключаться автоматически</value></data>
+  <data name="Editor_AutoReconnectHint" xml:space="preserve"><value>Ждёт, пока сервер недоступен, и подключается, как только он ответит; восстанавливает оборвавшееся соединение.</value></data>
+  <data name="Editor_Test" xml:space="preserve"><value>Проверить подключение</value></data>
+  <data name="Editor_Testing" xml:space="preserve"><value>Подключение…</value></data>
+  <data name="Editor_TestOk" xml:space="preserve"><value>Работает: {0}, в папке {1} элементов, {2}.</value></data>
+  <data name="Editor_ReadWrite" xml:space="preserve"><value>чтение и запись</value></data>
+  <data name="Editor_ReadOnlyAccess" xml:space="preserve"><value>только чтение</value></data>
+  <data name="Editor_TestTrusted" xml:space="preserve"><value>Сервер предъявил {0}. Теперь ему доверяет это подключение: сверьте отпечаток и проверьте снова.</value></data>
+  <data name="Editor_TestFailed" xml:space="preserve"><value>Ошибка: {0}</value></data>
+  <data name="Editor_HostRequired" xml:space="preserve"><value>Укажите адрес сервера.</value></data>
+  <data name="Editor_PortInvalid" xml:space="preserve"><value>Порт — число от 1 до 65535.</value></data>
+  <data name="Discovery_Title" xml:space="preserve"><value>Поиск серверов LanMirror</value></data>
+  <data name="Discovery_Text" xml:space="preserve"><value>LanDrive проверяет все адреса локальных сетей этого компьютера в поисках сервера LanMirror.</value></data>
+  <data name="Discovery_Ports" xml:space="preserve"><value>Порты: {0} (меняются в настройках)</value></data>
+  <data name="Discovery_Scanning" xml:space="preserve"><value>Поиск…</value></data>
+  <data name="Discovery_Found" xml:space="preserve"><value>Найдено серверов: {0}</value></data>
+  <data name="Discovery_NothingFound" xml:space="preserve"><value>Ничего не найдено. Проверьте, что LanMirror запущен и брандмауэр его пропускает.</value></data>
+  <data name="Discovery_Cancelled" xml:space="preserve"><value>Отменено.</value></data>
+  <data name="Discovery_Rescan" xml:space="preserve"><value>Искать снова</value></data>
+  <data name="Discovery_Select" xml:space="preserve"><value>Выбрать</value></data>
+  <data name="Browser_Header" xml:space="preserve"><value>Файлы</value></data>
+  <data name="Browser_Up" xml:space="preserve"><value>Вверх</value></data>
+  <data name="Browser_Refresh" xml:space="preserve"><value>Обновить</value></data>
+  <data name="Browser_Upload" xml:space="preserve"><value>Загрузить</value></data>
+  <data name="Browser_Download" xml:space="preserve"><value>Скачать</value></data>
+  <data name="Browser_DownloadTo" xml:space="preserve"><value>Скачать в</value></data>
+  <data name="Browser_NewFolder" xml:space="preserve"><value>Новая папка</value></data>
+  <data name="Browser_NewFolderName" xml:space="preserve"><value>Новая папка</value></data>
+  <data name="Browser_Create" xml:space="preserve"><value>Создать</value></data>
+  <data name="Browser_Rename" xml:space="preserve"><value>Переименовать</value></data>
+  <data name="Browser_Name" xml:space="preserve"><value>Имя</value></data>
+  <data name="Browser_Size" xml:space="preserve"><value>Размер</value></data>
+  <data name="Browser_Modified" xml:space="preserve"><value>Изменён</value></data>
+  <data name="Browser_NoConnection" xml:space="preserve"><value>Подключите сервер на странице «Подключения».</value></data>
+  <data name="Browser_Items" xml:space="preserve"><value>Элементов: {0}</value></data>
+  <data name="Browser_NItems" xml:space="preserve"><value>{0} элементов</value></data>
+  <data name="Browser_DeleteTitle" xml:space="preserve"><value>Удалить {0}?</value></data>
+  <data name="Browser_DeleteMessage" xml:space="preserve"><value>Файлы будут удалены на сервере, папки — со всем содержимым.</value></data>
+  <data name="Browser_Deleting" xml:space="preserve"><value>Удаление {0}…</value></data>
+  <data name="Browser_Uploading" xml:space="preserve"><value>Загрузка {0}: {1} из {2}</value></data>
+  <data name="Browser_Downloading" xml:space="preserve"><value>Скачивание {0}: {1} из {2}</value></data>
+  <data name="Browser_Done" xml:space="preserve"><value>Готово.</value></data>
+  <data name="Browser_Cancelled" xml:space="preserve"><value>Отменено.</value></data>
+  <data name="Browser_Error" xml:space="preserve"><value>Ошибка: {0}</value></data>
+  <data name="Log_Header" xml:space="preserve"><value>Журнал</value></data>
+  <data name="Log_Copy" xml:space="preserve"><value>Копировать</value></data>
+  <data name="Log_Clear" xml:space="preserve"><value>Очистить</value></data>
+  <data name="Log_OpenFolder" xml:space="preserve"><value>Файлы журнала</value></data>
+  <data name="Log_Time" xml:space="preserve"><value>Время</value></data>
+  <data name="Log_Level" xml:space="preserve"><value>Уровень</value></data>
+  <data name="Log_Source" xml:space="preserve"><value>Источник</value></data>
+  <data name="Log_Message" xml:space="preserve"><value>Сообщение</value></data>
+  <data name="Log_Added" xml:space="preserve"><value>Подключение добавлено</value></data>
+  <data name="Log_Connecting" xml:space="preserve"><value>Подключение к {0}</value></data>
+  <data name="Log_Connected" xml:space="preserve"><value>Подключено через {0}, диск {1}</value></data>
+  <data name="Log_MountFailed" xml:space="preserve"><value>Диск не подключён: {0}</value></data>
+  <data name="Log_Waiting" xml:space="preserve"><value>Ожидание сервера: {0}</value></data>
+  <data name="Log_Disconnected" xml:space="preserve"><value>Отключено</value></data>
+  <data name="Notify_Connected" xml:space="preserve"><value>Подключено: {0}</value></data>
+  <data name="Notify_Lost" xml:space="preserve"><value>Соединение потеряно; переподключение, как только сервер вернётся.</value></data>
+  <data name="Notify_UploadFailedTitle" xml:space="preserve"><value>Файл не загружен на сервер</value></data>
+  <data name="Notify_UploadFailedText" xml:space="preserve"><value>{0}: {1}. Копия сохранена: {2}</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Открыть LanDrive</value></data>
+  <data name="Tray_ConnectAll" xml:space="preserve"><value>Подключить все</value></data>
+  <data name="Tray_DisconnectAll" xml:space="preserve"><value>Отключить все</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Выход</value></data>
+  <data name="Tray_StillRunning" xml:space="preserve"><value>LanDrive продолжает работать в фоне и держит диски подключёнными. Выход — в меню значка в трее.</value></data>
+  <data name="Settings_Program" xml:space="preserve"><value>Программа</value></data>
+  <data name="Settings_Autostart" xml:space="preserve"><value>Запускать вместе с Windows</value></data>
+  <data name="Settings_AutostartDescription" xml:space="preserve"><value>Запускается свёрнутой в трей и подключает серверы с отметкой «подключать при запуске».</value></data>
+  <data name="Settings_StartMinimized" xml:space="preserve"><value>Запускать свёрнутой</value></data>
+  <data name="Settings_StartMinimizedDescription" xml:space="preserve"><value>При запуске показывать только значок в трее.</value></data>
+  <data name="Settings_CloseToTray" xml:space="preserve"><value>Кнопка «Закрыть» сворачивает в трей</value></data>
+  <data name="Settings_CloseToTrayDescription" xml:space="preserve"><value>Диски остаются подключёнными, пока окно закрыто.</value></data>
+  <data name="Settings_Notifications" xml:space="preserve"><value>Уведомления</value></data>
+  <data name="Settings_NotificationsDescription" xml:space="preserve"><value>Когда сервер подключается, пропадает или файл не удалось загрузить.</value></data>
+  <data name="Settings_LogToFile" xml:space="preserve"><value>Записывать журнал в файлы</value></data>
+  <data name="Settings_LogToFileDescription" xml:space="preserve"><value>По файлу на день в папке данных (logs). Полезно, чтобы увидеть, когда сервер был недоступен.</value></data>
+  <data name="Settings_ConnectionSection" xml:space="preserve"><value>Подключение</value></data>
+  <data name="Settings_ConnectTimeout" xml:space="preserve"><value>Тайм-аут подключения, с</value></data>
+  <data name="Settings_ConnectTimeoutDescription" xml:space="preserve"><value>Сколько ждать ответа сервера при подключении.</value></data>
+  <data name="Settings_OperationTimeout" xml:space="preserve"><value>Тайм-аут операций, с</value></data>
+  <data name="Settings_OperationTimeoutDescription" xml:space="preserve"><value>Запросы списка файлов, переименования и т. п., которые идут дольше, считаются обрывом связи.</value></data>
+  <data name="Settings_RetryInitial" xml:space="preserve"><value>Первая повторная попытка через, с</value></data>
+  <data name="Settings_RetryInitialDescription" xml:space="preserve"><value>Пока сервер недоступен, пауза между попытками удваивается начиная с этого значения.</value></data>
+  <data name="Settings_RetryMax" xml:space="preserve"><value>Наибольшая пауза между попытками, с</value></data>
+  <data name="Settings_RetryMaxDescription" xml:space="preserve"><value>При изменении сети (Wi-Fi, VPN, кабель) попытка делается сразу.</value></data>
+  <data name="Settings_HealthCheck" xml:space="preserve"><value>Проверка связи каждые, с</value></data>
+  <data name="Settings_HealthCheckDescription" xml:space="preserve"><value>Небольшой запрос, чтобы заметить пропавший сервер, даже когда ничего не происходит.</value></data>
+  <data name="Settings_KeepAlive" xml:space="preserve"><value>Keep-alive, с</value></data>
+  <data name="Settings_KeepAliveDescription" xml:space="preserve"><value>Пакеты keep-alive SSH не дают роутерам обрывать неактивные соединения (0 — выключено).</value></data>
+  <data name="Settings_MaxFtpConnections" xml:space="preserve"><value>FTP-соединений на сервер</value></data>
+  <data name="Settings_MaxFtpConnectionsDescription" xml:space="preserve"><value>FTP передаёт один файл на соединение: больше соединений — проводник читает несколько файлов сразу.</value></data>
+  <data name="Settings_DriveSection" xml:space="preserve"><value>Диски</value></data>
+  <data name="Settings_KeepDrive" xml:space="preserve"><value>Не убирать диск, пока сервер недоступен</value></data>
+  <data name="Settings_KeepDriveDescription" xml:space="preserve"><value>Буква остаётся в проводнике и снова работает после переподключения; пока сервера нет, обращения сразу завершаются ошибкой, а не зависают.</value></data>
+  <data name="Settings_DirectoryCache" xml:space="preserve"><value>Кэш списков папок, с</value></data>
+  <data name="Settings_DirectoryCacheDescription" xml:space="preserve"><value>Сколько использовать полученный список папки. Меньше — быстрее видны чужие изменения, больше — меньше запросов.</value></data>
+  <data name="Settings_HideDotFiles" xml:space="preserve"><value>Скрывать файлы, начинающиеся с точки</value></data>
+  <data name="Settings_HideDotFilesDescription" xml:space="preserve"><value>Скрытые файлы Unix (.git, .bashrc) получают атрибут «Скрытый» в проводнике.</value></data>
+  <data name="Settings_BlockSystemFiles" xml:space="preserve"><value>Не создавать desktop.ini и Thumbs.db</value></data>
+  <data name="Settings_BlockSystemFilesDescription" xml:space="preserve"><value>Служебные файлы проводника не записываются на сервер.</value></data>
+  <data name="Settings_Folders" xml:space="preserve"><value>Папки</value></data>
+  <data name="Settings_FoldersDescription" xml:space="preserve"><value>Файлы, которые не удалось загрузить на сервер, сохраняются, чтобы ничего не потерялось.</value></data>
+  <data name="Settings_FailedUploads" xml:space="preserve"><value>Незагруженные файлы</value></data>
+  <data name="Settings_DataFolder" xml:space="preserve"><value>Папка данных</value></data>
+  <data name="Settings_LanMirrorSection" xml:space="preserve"><value>LanMirror</value></data>
+  <data name="Settings_LanMirrorPorts" xml:space="preserve"><value>Порты для поиска</value></data>
+  <data name="Settings_LanMirrorPortsDescription" xml:space="preserve"><value>HTTP-порты серверов LanMirror через запятую (по умолчанию 8080).</value></data>
+</root>

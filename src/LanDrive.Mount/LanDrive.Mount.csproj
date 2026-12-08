@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Drive mounting through WinFsp (Windows only): the file-system adapter, mounting, WinFsp setup. -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
+    <RootNamespace>LanDrive.Mount</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LanDrive.Core\LanDrive.Core.csproj" />
+    <ProjectReference Include="..\..\third_party\winfsp-dotnet\winfsp-dotnet.csproj" />
+  </ItemGroup>
+
+</Project>

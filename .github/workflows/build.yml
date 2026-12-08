@@ -1,0 +1,174 @@
+name: build
+
+# Every push to main, every pull request and a manual run: build, test (protocols against real servers),
+# publish, build and test the MSI and the setup with WinFsp, mount real drives through WinFsp.
+# The files appear under "Artifacts" of the run (kept 90 days by default).
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # SFTP, SCP, FTP, FTPS and WebDAV against real servers (OpenSSH, pyftpdlib, WsgiDAV) on Linux.
+  protocols:
+    name: Protocols against real servers (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Start test servers
+        run: ./tests/servers/start-linux.sh >> "$GITHUB_ENV"
+      - name: Test core and protocols
+        run: |
+          dotnet test tests/LanDrive.Core.Tests -c Release
+          dotnet test tests/LanDrive.Protocols.Tests -c Release --logger "console;verbosity=normal"
+
+  build:
+    name: WPF .NET ${{ matrix.dotnet }} / Windows x64 / MSI
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dotnet: ['8', '10']
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+
+      # global.json selects the newest SDK; the older SDK also supplies the runtime for its tests.
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Build WPF
+        run: dotnet build src/LanDrive.App -c Release -f net${{ matrix.dotnet }}.0-windows
+
+      - name: Test core
+        run: |
+          dotnet test tests/LanDrive.Core.Tests -c Release -f net${{ matrix.dotnet }}.0 --logger "trx;LogFileName=tests.trx" --results-directory test-results
+          dotnet test tests/LanDrive.Protocols.Tests -c Release -f net${{ matrix.dotnet }}.0 --logger "trx;LogFileName=protocols.trx" --results-directory test-results
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: LanDrive-net${{ matrix.dotnet }}-test-results
+          path: test-results/*.trx
+          if-no-files-found: ignore
+
+      - name: Publish framework-dependent WPF
+        run: dotnet publish src/LanDrive.App -c Release -f net${{ matrix.dotnet }}.0-windows -r win-x64 --self-contained false -o publish/framework-dependent
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: LanDrive-net${{ matrix.dotnet }}-win-x64
+          path: publish/framework-dependent
+          if-no-files-found: error
+
+      - name: Publish standalone single exe
+        run: dotnet publish src/LanDrive.App -f net${{ matrix.dotnet }}.0-windows -p:PublishProfile=win-x64-standalone -o publish/standalone
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: LanDrive-net${{ matrix.dotnet }}-win-x64-standalone
+          path: publish/standalone/LanDrive.exe
+          if-no-files-found: error
+
+      # Starts the real program: every page, both themes and languages (see SmokeTest.cs); exits with a code.
+      - name: Smoke test of the application
+        run: |
+          $data = Join-Path $env:LOCALAPPDATA 'LanDrive'
+          $p = Start-Process publish/standalone/LanDrive.exe -ArgumentList '--smoke-test' -PassThru
+          $null = $p.Handle  # keeps the exit code readable later
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'The smoke test did not finish' }
+          Get-Content (Join-Path $data 'smoke.log') -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) {
+            Get-Content (Join-Path $data 'error.log') -ErrorAction SilentlyContinue
+            throw "Smoke test failed with exit code $($p.ExitCode)"
+          }
+
+      - name: Install WiX and standard installer UI
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add --global WixToolset.UI.wixext/5.0.2 WixToolset.Bal.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+
+      # Same MSI version as a release of the version in Directory.Build.props.
+      - name: Build MSI from standalone application
+        run: |
+          $version = [version]([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version
+          $msiVersion = "$($version.Major).$($version.Minor).$($version.Build)"
+          "MSI version: $msiVersion"
+          ./installer/Build-Msi.ps1 -PublishDirectory publish/standalone -DotNetMajor ${{ matrix.dotnet }} -ProductVersion $msiVersion -WixPath wix -OutputPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64.msi"
+
+      - name: Test MSI installation and removal
+        run: |
+          ./installer/Test-Msi.ps1 -MsiPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64.msi" -PublishDirectory publish/standalone -InstallDirectory "$env:RUNNER_TEMP/LanDrive-MSI-net${{ matrix.dotnet }}" -LogDirectory artifacts/msi-logs
+
+      - name: Upload MSI logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: LanDrive-net${{ matrix.dotnet }}-msi-logs
+          path: artifacts/msi-logs
+          if-no-files-found: ignore
+
+      - name: Upload MSI installer
+        uses: actions/upload-artifact@v6
+        with:
+          name: LanDrive-net${{ matrix.dotnet }}-win-x64-msi
+          path: artifacts/*.msi
+          if-no-files-found: error
+
+      # The official WinFsp installer from its latest GitHub release goes into the setup bundle.
+      - name: Download WinFsp
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo winfsp/winfsp --pattern 'winfsp-*.msi' --dir winfsp
+          Get-ChildItem winfsp
+
+      - name: Build setup with WinFsp
+        run: |
+          $version = [version]([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version
+          $winfsp = (Get-ChildItem winfsp/winfsp-*.msi | Select-Object -First 1).FullName
+          ./installer/Build-Bundle.ps1 -MsiPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64.msi" -WinFspMsiPath $winfsp -DotNetMajor ${{ matrix.dotnet }} -ProductVersion "$($version.Major).$($version.Minor).$($version.Build)" -WixPath wix -OutputPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64-setup.exe"
+
+      # Real drives: WebDAV (WsgiDAV) and FTP (pyftpdlib) mounted through WinFsp by the installed program.
+      - name: Start WebDAV and FTP servers
+        run: |
+          pip install --quiet wsgidav cheroot pyftpdlib
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/dav", "$env:RUNNER_TEMP/ftp" | Out-Null
+          Start-Process -FilePath python -ArgumentList @('-m', 'wsgidav.server.server_cli', '--host', '127.0.0.1', '--port', '8081', '--root', "$env:RUNNER_TEMP/dav", '--auth', 'anonymous') -RedirectStandardOutput "$env:RUNNER_TEMP/dav.log" -RedirectStandardError "$env:RUNNER_TEMP/dav.err"
+          Start-Process -FilePath python -ArgumentList @('tests/servers/ftpd.py', "$env:RUNNER_TEMP/ftp", '2121', 'plain') -RedirectStandardOutput "$env:RUNNER_TEMP/ftp.log" -RedirectStandardError "$env:RUNNER_TEMP/ftp.err"
+          Start-Sleep -Seconds 5
+
+      - name: Test setup, WinFsp and mounted drives
+        run: |
+          ./installer/Test-Bundle.ps1 -SetupPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64-setup.exe" -DotNetMajor ${{ matrix.dotnet }} -MountTests @('webdav:http://127.0.0.1:8081/', 'ftp:127.0.0.1:2121:ftpuser:ftppass') -LogDirectory artifacts/bundle-logs
+
+      - name: Upload setup logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: LanDrive-net${{ matrix.dotnet }}-setup-logs
+          path: artifacts/bundle-logs
+          if-no-files-found: ignore
+
+      - name: Upload setup
+        uses: actions/upload-artifact@v6
+        with:
+          name: LanDrive-net${{ matrix.dotnet }}-win-x64-setup
+          path: artifacts/*-setup.exe
+          if-no-files-found: error

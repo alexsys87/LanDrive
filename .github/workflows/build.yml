@@ -150,11 +150,21 @@ jobs:
       # Real drives: WebDAV (WsgiDAV) and FTP (pyftpdlib) mounted through WinFsp by the installed program.
       - name: Start WebDAV and FTP servers
         run: |
-          pip install --quiet wsgidav cheroot pyftpdlib
+          python -m pip install --quiet wsgidav cheroot pyftpdlib
           New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/dav", "$env:RUNNER_TEMP/ftp" | Out-Null
           Start-Process -FilePath python -ArgumentList @('-m', 'wsgidav.server.server_cli', '--host', '127.0.0.1', '--port', '8081', '--root', "$env:RUNNER_TEMP/dav", '--auth', 'anonymous') -RedirectStandardOutput "$env:RUNNER_TEMP/dav.log" -RedirectStandardError "$env:RUNNER_TEMP/dav.err"
           Start-Process -FilePath python -ArgumentList @('tests/servers/ftpd.py', "$env:RUNNER_TEMP/ftp", '2121', 'plain') -RedirectStandardOutput "$env:RUNNER_TEMP/ftp.log" -RedirectStandardError "$env:RUNNER_TEMP/ftp.err"
-          Start-Sleep -Seconds 5
+          foreach ($port in 8081, 2121) {
+            $ok = $false
+            for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
+              try { $c = [Net.Sockets.TcpClient]::new('127.0.0.1', $port); $c.Dispose(); $ok = $true } catch { Start-Sleep -Milliseconds 500 }
+            }
+            if (-not $ok) {
+              Get-Content "$env:RUNNER_TEMP/dav.log", "$env:RUNNER_TEMP/dav.err", "$env:RUNNER_TEMP/ftp.log", "$env:RUNNER_TEMP/ftp.err" -ErrorAction SilentlyContinue
+              throw "Test server on port $port did not start"
+            }
+          }
+          "Test servers are up"
 
       - name: Test setup, WinFsp and mounted drives
         run: |

@@ -144,4 +144,23 @@ public class ConnectionSupervisorTests
         Assert.Null(s.MountPoint);
         await s.StopAsync();
     }
+
+    [Fact]
+    public async Task TcpReachabilitySeesListeningPorts()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        var reachability = new TcpReachability();
+        try
+        {
+            Assert.True(await reachability.IsReachableAsync("127.0.0.1", port, TimeSpan.FromSeconds(5), CancellationToken.None));
+            Assert.True(await reachability.IsReachableAsync("localhost", port, TimeSpan.FromSeconds(5), CancellationToken.None));
+        }
+        finally
+        {
+            listener.Stop();
+        }
+        Assert.False(await reachability.IsReachableAsync("127.0.0.1", port, TimeSpan.FromSeconds(2), CancellationToken.None));
+    }
 }

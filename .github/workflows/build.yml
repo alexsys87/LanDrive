@@ -147,8 +147,8 @@ jobs:
           $winfsp = (Get-ChildItem winfsp/winfsp-*.msi | Select-Object -First 1).FullName
           ./installer/Build-Bundle.ps1 -MsiPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64.msi" -WinFspMsiPath $winfsp -DotNetMajor ${{ matrix.dotnet }} -ProductVersion "$($version.Major).$($version.Minor).$($version.Build)" -WixPath wix -OutputPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64-setup.exe"
 
-      # Real drives: WebDAV (WsgiDAV) and FTP (pyftpdlib) mounted through WinFsp by the installed program.
-      - name: Start WebDAV and FTP servers
+            # Real drives: WebDAV (WsgiDAV) and FTP (pyftpdlib) mounted through WinFsp by the installed program.
+      - name: Test setup, WinFsp and mounted drives
         run: |
           python -m pip install --quiet wsgidav cheroot pyftpdlib
           New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/dav", "$env:RUNNER_TEMP/ftp" | Out-Null
@@ -166,8 +166,6 @@ jobs:
           }
           "Test servers are up"
 
-      - name: Test setup, WinFsp and mounted drives
-        run: |
           ./installer/Test-Bundle.ps1 -SetupPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64-setup.exe" -DotNetMajor ${{ matrix.dotnet }} -MountTests @('webdav:http://127.0.0.1:8081/', 'ftp:127.0.0.1:2121:ftpuser:ftppass') -LogDirectory artifacts/bundle-logs
 
       - name: Upload setup logs

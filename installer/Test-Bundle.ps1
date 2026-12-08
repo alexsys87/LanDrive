@@ -15,7 +15,10 @@ New-Item -ItemType Directory -Force -Path $LogDirectory | Out-Null
 $logs = (Resolve-Path -LiteralPath $LogDirectory).Path
 
 function Invoke-Setup([string[]]$Arguments, [string]$Log) {
-    $p = Start-Process -FilePath $setup -ArgumentList ($Arguments + @('/log', (Join-Path $logs $Log))) -Wait -PassThru
+    $p = Start-Process -FilePath $setup -ArgumentList ($Arguments + @('/log', (Join-Path $logs $Log))) -PassThru
+    $null = $p.Handle  # keeps the exit code readable later
+    # WaitForExit, not -Wait: -Wait also waits for every process the setup starts (services of WinFsp).
+    if (-not $p.WaitForExit(600000)) { $p.Kill(); throw "setup $($Arguments -join ' ') did not finish in 10 minutes" }
     if ($p.ExitCode -notin 0, 3010) { throw "setup $($Arguments -join ' ') failed with exit code $($p.ExitCode)" }
 }
 

@@ -200,6 +200,42 @@
                     <CheckBox Margin="0,8,0,0" Content="{loc:Tr Editor_IgnoreCertificate}" IsChecked="{Binding IgnoreCertificateErrors}" />
                 </StackPanel>
 
+                <!-- Wake-on-LAN -->
+                <StackPanel Visibility="{Binding IsServer, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Style="{StaticResource Section}" Text="{loc:Tr Editor_WolSection}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_WolMac}" />
+                            <ui:TextBox PlaceholderText="AA:BB:CC:DD:EE:FF" Text="{Binding WakeOnLanMac, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <ui:Button Grid.Column="2" VerticalAlignment="Bottom" Command="{Binding DetectMacCommand}" Content="{loc:Tr Editor_WolDetect}"
+                                   Icon="{ui:SymbolIcon Search24}" />
+                    </Grid>
+                    <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{Binding WakeOnLanStatus}" TextWrapping="Wrap" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="120" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_WolAddress}" />
+                            <ui:TextBox PlaceholderText="{loc:Tr Editor_WolAddressPlaceholder}" Text="{Binding WakeOnLanAddress, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_Port}" />
+                            <ui:TextBox PlaceholderText="9" Text="{Binding WakeOnLanPort, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Grid>
+                    <CheckBox Margin="0,8,0,0" Content="{loc:Tr Editor_WolOnConnect}" IsChecked="{Binding WakeOnConnect}" />
+                    <TextBlock Margin="28,0,0,0" Style="{StaticResource SecondaryText}" Text="{loc:Tr Editor_WolHint}" TextWrapping="Wrap" />
+                </StackPanel>
+
                 <!-- Drive -->
                 <TextBlock Style="{StaticResource Section}" Text="{loc:Tr Editor_DriveSection}" />
                 <ui:InfoBar Margin="0,8,0,0" IsClosable="False" IsOpen="{Binding WinFspMissing, Mode=OneWay}" Message="{loc:Tr Editor_WinFspMissing}"

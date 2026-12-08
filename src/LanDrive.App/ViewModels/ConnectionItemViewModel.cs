@@ -63,6 +63,9 @@ public sealed partial class ConnectionItemViewModel : LocalizedViewModel, IDispo
     public bool IsWaiting => Supervisor.State is ConnectionState.WaitingForServer or ConnectionState.Connecting or ConnectionState.WaitingForNetwork;
     public bool IsError => Supervisor.State == ConnectionState.Error;
     public string? MountPoint => Supervisor.MountPoint;
+
+    /// <summary>The "Wake up" button: Wake-on-LAN is set up and the server is not connected.</summary>
+    public bool ShowWake => Supervisor.CanWake && !IsConnected;
     public bool HasDrive => MountPoint is not null;
 
     /// <summary>Fingerprint offered for trust after the server's key or certificate was rejected.</summary>
@@ -99,6 +102,10 @@ public sealed partial class ConnectionItemViewModel : LocalizedViewModel, IDispo
                     return text;
                 case ConnectionState.Connecting:
                     return Loc.Get("Status_Connecting");
+                case ConnectionState.WaitingForServer when s.IsWaking:
+                    string waking = Loc.Get("Status_Waking");
+                    if (s.MountPoint is { } wakingDrive) waking += " · " + Loc.Format("Status_DriveOffline", wakingDrive);
+                    return waking;
                 case ConnectionState.WaitingForServer:
                     string wait = s.NextRetryUtc is { } next && next > DateTime.UtcNow
                         ? Loc.Format("Status_WaitingRetry", Math.Ceiling((next - DateTime.UtcNow).TotalSeconds))
@@ -146,6 +153,9 @@ public sealed partial class ConnectionItemViewModel : LocalizedViewModel, IDispo
 
     [RelayCommand]
     private void RetryNow() => Supervisor.RetryNow();
+
+    [RelayCommand]
+    private Task WakeAsync() => Supervisor.WakeAsync();
 
     [RelayCommand(CanExecute = nameof(HasDrive))]
     private void OpenDrive()

@@ -25,6 +25,11 @@ public sealed class DriveVolume : IDisposable
     private readonly BackgroundUploader? _uploads;
     private readonly ReadCache? _readCache;
     private (SpaceInfo Space, DateTime Until)? _space;
+    private readonly ConcurrentDictionary<string, DateTime> _watched = new(StringComparer.Ordinal);
+    private readonly CancellationTokenSource _stop = new();
+    private readonly SemaphoreSlim _pollWake = new(0);
+    private readonly Task? _poller;
+    private long _generation; // bumped by own changes: a listing fetched meanwhile is not compared
 
     public DriveVolume(IRemoteSession session, DriveVolumeOptions options)
     {
@@ -45,11 +50,13 @@ public sealed class DriveVolume : IDisposable
             _uploads = new BackgroundUploader(Path.Combine(options.CacheDirectory, "uploads"), session, options.UploadAttempts,
                 options.UploadRetryDelay, options.UploadPollInterval)
             {
+                Starting = _ => Interlocked.Increment(ref _generation),
                 Uploaded = OnUploadedAsync,
                 GivenUp = OnUploadGivenUpAsync,
             };
             _uploads.Changed += (_, _) => UploadsChanged?.Invoke(this, EventArgs.Empty);
         }
+        if (options.ChangePollInterval > TimeSpan.Zero) _poller = Task.Run(() => PollAsync(_stop.Token));
     }
 
     public DriveVolumeOptions Options { get; }
@@ -59,6 +66,15 @@ public sealed class DriveVolume : IDisposable
     public bool IsReadOnly => Options.ReadOnly || (_session.IsOnline && !_session.Capabilities.HasFlag(RemoteCapabilities.Write));
 
     public event EventHandler<UploadFailure>? UploadFailed;
+
+    /// <summary>
+    /// Files or folders changed on the server in folders the drive has shown (raised from background threads, also
+    /// while a file system operation runs: handlers must not call back into the drive synchronously).
+    /// </summary>
+    public event EventHandler<IReadOnlyList<DriveChange>>? ChangesDetected;
+
+    /// <summary>Folders currently watched for changes on the server.</summary>
+    public IReadOnlyCollection<string> WatchedFolders => [.. _watched.Keys];
 
     /// <summary>The background upload queue changed (a file was queued, uploaded or given up).</summary>
     public event EventHandler? UploadsChanged;
@@ -108,6 +124,7 @@ public sealed class DriveVolume : IDisposable
         var resolved = await ResolveAsync(path, ct).ConfigureAwait(false);
         if (resolved.Item is null) throw RemoteException.NotFound(path);
         if (!resolved.Item.IsDirectory) throw new RemoteException(RemoteError.NotFound, $"Not a folder: {path}");
+        if (_poller is not null) _watched[resolved.Path] = DateTime.UtcNow;
         return await ListMergedAsync(resolved.Path, ct).ConfigureAwait(false);
     }
 
@@ -168,9 +185,127 @@ public sealed class DriveVolume : IDisposable
     {
         if (_listings.TryGetValue(path, out var cached) && (cached.Until > DateTime.UtcNow || !_session.IsOnline)) return cached.Items;
         if (!_session.IsOnline) throw RemoteException.Offline();
+        long generation = Interlocked.Read(ref _generation);
         var items = await _session.ExecuteAsync((fs, t) => fs.ListAsync(path, t), null, ct).ConfigureAwait(false);
         _listings[path] = new CachedListing(items, DateTime.UtcNow + Options.DirectoryCacheTtl);
+        if (cached is not null && generation == Interlocked.Read(ref _generation)) Report(path, cached.Items, items);
         return items;
+    }
+
+    /// <summary>Lists a folder on the server now (whatever the cache says) and reports what changed.</summary>
+    private async Task RefreshListingAsync(string path, CancellationToken ct)
+    {
+        long generation = Interlocked.Read(ref _generation);
+        _listings.TryGetValue(path, out var cached);
+        var items = await _session.ExecuteAsync((fs, t) => fs.ListAsync(path, t), null, ct).ConfigureAwait(false);
+        if (generation != Interlocked.Read(ref _generation)) return; // changed by the drive meanwhile
+        _listings[path] = new CachedListing(items, DateTime.UtcNow + Options.DirectoryCacheTtl);
+        if (cached is not null) Report(path, cached.Items, items);
+    }
+
+    /// <summary>Compares two listings of a folder and raises <see cref="ChangesDetected"/>.</summary>
+    private void Report(string directory, IReadOnlyList<RemoteItem> before, IReadOnlyList<RemoteItem> after)
+    {
+        if (ChangesDetected is not { } handler || ReferenceEquals(before, after)) return;
+        var old = new Dictionary<string, RemoteItem>(StringComparer.Ordinal);
+        foreach (var item in before) old.TryAdd(item.Name, item);
+        var changes = new List<DriveChange>();
+        foreach (var item in after)
+        {
+            string path = RemotePath.Combine(directory, item.Name);
+            if (!old.Remove(item.Name, out var previous))
+            {
+                changes.Add(new DriveChange(path, DriveChangeKind.Added, item.IsDirectory));
+            }
+            else if (previous.IsDirectory != item.IsDirectory)
+            {
+                changes.Add(new DriveChange(path, DriveChangeKind.Removed, previous.IsDirectory));
+                changes.Add(new DriveChange(path, DriveChangeKind.Added, item.IsDirectory));
+            }
+            else if (!item.IsDirectory && (previous.Length != item.Length || previous.LastWriteTimeUtc != item.LastWriteTimeUtc))
+            {
+                changes.Add(new DriveChange(path, DriveChangeKind.Modified, false));
+            }
+        }
+        foreach (var gone in old.Values) changes.Add(new DriveChange(RemotePath.Combine(directory, gone.Name), DriveChangeKind.Removed, gone.IsDirectory));
+        if (changes.Count == 0) return;
+        foreach (var change in changes.Where(c => c.Kind != DriveChangeKind.Added))
+        {
+            _readCache?.Remove(change.Path);
+            if (change.IsDirectory || change.Kind == DriveChangeKind.Removed)
+            {
+                foreach (var key in _listings.Keys)
+                    if (RemotePath.IsSameOrInside(key, change.Path)) _listings.TryRemove(key, out _);
+            }
+        }
+        handler(this, changes);
+    }
+
+    /// <summary>Looks for changes on the server now (the connection came back).</summary>
+    public void CheckForChanges()
+    {
+        if (_poller is not null && _pollWake.CurrentCount == 0) _pollWake.Release();
+    }
+
+    /// <summary>
+    /// Something at <paramref name="path"/> was changed past the drive (the file browser): forget what is cached
+    /// below it and list its folder again, so that Explorer hears about it.
+    /// </summary>
+    public async Task ChangedOutsideAsync(string path, CancellationToken ct = default)
+    {
+        path = RemotePath.Normalize(path);
+        string parent = RemotePath.GetParent(path);
+        foreach (var key in _listings.Keys)
+            if (key != parent && RemotePath.IsSameOrInside(key, path)) _listings.TryRemove(key, out _);
+        _readCache?.Remove(path);
+        _space = null;
+        if (!_session.IsOnline) return;
+        try { await RefreshListingAsync(parent, ct).ConfigureAwait(false); }
+        catch (RemoteException) { _listings.TryRemove(parent, out _); }
+    }
+
+    private async Task PollAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                await _pollWake.WaitAsync(Options.ChangePollInterval, ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            if (!_session.IsOnline) continue;
+            var cutoff = DateTime.UtcNow - Options.WatchWindow;
+            foreach (var (path, seen) in _watched)
+                if (seen < cutoff) _watched.TryRemove(path, out _);
+            var folders = _watched.OrderByDescending(kv => kv.Value).Take(Math.Max(1, Options.WatchedFolderLimit)).Select(kv => kv.Key).ToList();
+            foreach (var folder in folders)
+            {
+                if (ct.IsCancellationRequested || !_session.IsOnline) break;
+                try
+                {
+                    await RefreshListingAsync(folder, ct).ConfigureAwait(false);
+                }
+                catch (RemoteException ex) when (ex.Error == RemoteError.NotFound)
+                {
+                    _watched.TryRemove(folder, out _); // reported by its parent's listing
+                }
+                catch (RemoteException ex) when (ex.IsConnectionProblem)
+                {
+                    break;
+                }
+                catch (RemoteException)
+                {
+                    // Access denied and the like: try again next time.
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+            }
+        }
     }
 
     /// <summary>The server's listing with files that exist only locally so far: queued uploads and new open files.</summary>
@@ -209,6 +344,7 @@ public sealed class DriveVolume : IDisposable
     /// <summary>Forgets cached listings of <paramref name="path"/>'s parent (and of the path itself and below).</summary>
     public void Invalidate(string path)
     {
+        Interlocked.Increment(ref _generation);
         path = RemotePath.Normalize(path);
         _listings.TryRemove(RemotePath.GetParent(path), out _);
         foreach (var key in _listings.Keys)
@@ -216,7 +352,11 @@ public sealed class DriveVolume : IDisposable
         _space = null;
     }
 
-    public void InvalidateAll() => _listings.Clear();
+    public void InvalidateAll()
+    {
+        Interlocked.Increment(ref _generation);
+        _listings.Clear();
+    }
 
     // ---------------------------------------------------------------- open, create, close
 
@@ -230,6 +370,7 @@ public sealed class DriveVolume : IDisposable
     public async Task<VfsHandle> CreateAsync(string path, bool directory, CancellationToken ct = default)
     {
         EnsureWritable(path);
+        Interlocked.Increment(ref _generation);
         var (actual, existing) = await ResolveAsync(path, ct).ConfigureAwait(false);
         if (existing is not null) throw new RemoteException(RemoteError.AlreadyExists, $"Already exists: {path}");
         string name = RemotePath.GetName(actual);
@@ -285,6 +426,7 @@ public sealed class DriveVolume : IDisposable
     private async Task DeleteAsync(VfsHandle handle, CancellationToken ct)
     {
         EnsureWritable(handle.Path);
+        Interlocked.Increment(ref _generation);
         string path = handle.Path;
         if (_uploads is not null)
         {
@@ -529,6 +671,7 @@ public sealed class DriveVolume : IDisposable
 
     private async Task MoveAsync(string from, string to, bool overwrite, bool replacing, bool onServer, CancellationToken ct)
     {
+        Interlocked.Increment(ref _generation);
         if (onServer)
         {
             await _session.ExecuteAsync((fs, t) => fs.MoveAsync(from, to, overwrite, t), null, ct).ConfigureAwait(false);
@@ -687,6 +830,7 @@ public sealed class DriveVolume : IDisposable
     private async Task UploadIfDirtyAsync(VfsHandle handle, CancellationToken ct)
     {
         if (!handle.Dirty || handle.Local is null) return;
+        Interlocked.Increment(ref _generation);
         var local = handle.Local;
         await local.FlushAsync(ct).ConfigureAwait(false);
         string path = handle.Path;
@@ -782,6 +926,11 @@ public sealed class DriveVolume : IDisposable
             h.Dispose();
         }
         _uploads?.Dispose(); // an upload in progress stays queued and continues next time
+        _stop.Cancel();
+        try { _poller?.Wait(TimeSpan.FromSeconds(5)); }
+        catch (AggregateException) { }
+        _stop.Dispose();
+        _pollWake.Dispose();
         _listings.Clear();
     }
 

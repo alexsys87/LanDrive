@@ -92,6 +92,7 @@ Close LanDrive and unpack the archive over the current copy.</value></data>
   <data name="Connections_Discover" xml:space="preserve"><value>Find LanMirror</value></data>
   <data name="Connections_Connect" xml:space="preserve"><value>Connect</value></data>
   <data name="Connections_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Connections_Wake" xml:space="preserve"><value>Wake up the server (Wake-on-LAN)</value></data>
   <data name="Connections_RetryNow" xml:space="preserve"><value>Try now</value></data>
   <data name="Connections_OpenDrive" xml:space="preserve"><value>Open the drive in Explorer</value></data>
   <data name="Connections_Browse" xml:space="preserve"><value>Browse files</value></data>
@@ -116,6 +117,7 @@ Trust it only if it matches the server's real fingerprint. If the fingerprint ch
   <data name="Status_Waiting" xml:space="preserve"><value>Server unavailable, waiting</value></data>
   <data name="Status_WaitingRetry" xml:space="preserve"><value>Server unavailable, next try in {0} s</value></data>
   <data name="Status_WaitingForNetwork" xml:space="preserve"><value>Not in an allowed network, waiting</value></data>
+  <data name="Status_Waking" xml:space="preserve"><value>Waking up the server, waiting for it to start</value></data>
   <data name="Status_Uploads" xml:space="preserve"><value>{0} files to upload ({1})</value></data>
   <data name="Status_Error" xml:space="preserve"><value>Error</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Not connected</value></data>
@@ -180,6 +182,17 @@ Trust it only if it matches the server's real fingerprint. If the fingerprint ch
   <data name="Editor_CurrentNetwork" xml:space="preserve"><value>Now: {0}</value></data>
   <data name="Editor_AddCurrentNetwork" xml:space="preserve"><value>Add current network</value></data>
   <data name="Editor_ShowCurrentNetwork" xml:space="preserve"><value>Show current network</value></data>
+  <data name="Editor_WolSection" xml:space="preserve"><value>Wake-on-LAN</value></data>
+  <data name="Editor_WolMac" xml:space="preserve"><value>MAC address of the server</value></data>
+  <data name="Editor_WolDetect" xml:space="preserve"><value>Detect</value></data>
+  <data name="Editor_WolDetecting" xml:space="preserve"><value>Asking the network…</value></data>
+  <data name="Editor_WolFound" xml:space="preserve"><value>Found: {0}</value></data>
+  <data name="Editor_WolNotFound" xml:space="preserve"><value>Not found: the server must be on and in the same network as this computer.</value></data>
+  <data name="Editor_WolMacInvalid" xml:space="preserve"><value>The MAC address must look like AA:BB:CC:DD:EE:FF.</value></data>
+  <data name="Editor_WolAddress" xml:space="preserve"><value>Send to</value></data>
+  <data name="Editor_WolAddressPlaceholder" xml:space="preserve"><value>Empty — all local networks; or a broadcast address / router</value></data>
+  <data name="Editor_WolOnConnect" xml:space="preserve"><value>Wake the server when connecting</value></data>
+  <data name="Editor_WolHint" xml:space="preserve"><value>When LanDrive starts, "Connect" is pressed or the computer arrives in an allowed network and the server does not answer, the packet is sent and the server is checked every few seconds while it boots. Background reconnects never wake it, so it can still sleep.</value></data>
   <data name="Editor_Test" xml:space="preserve"><value>Test connection</value></data>
   <data name="Editor_Testing" xml:space="preserve"><value>Connecting…</value></data>
   <data name="Editor_TestOk" xml:space="preserve"><value>Works: {0}, {1} items in the folder, {2}.</value></data>
@@ -238,6 +251,8 @@ Trust it only if it matches the server's real fingerprint. If the fingerprint ch
   <data name="Log_WaitingForNetwork" xml:space="preserve"><value>Waiting for a network where this connection is allowed</value></data>
   <data name="Log_UploadsResumed" xml:space="preserve"><value>{0} saved files ({1}) are waiting to be uploaded</value></data>
   <data name="Log_UploadsDone" xml:space="preserve"><value>All saved files are uploaded</value></data>
+  <data name="Log_WakeSent" xml:space="preserve"><value>Wake-on-LAN packet sent to {0}</value></data>
+  <data name="Log_WakeFailed" xml:space="preserve"><value>Could not send the Wake-on-LAN packet: {0}</value></data>
   <data name="Log_ReadCacheCleared" xml:space="preserve"><value>Read cache cleared ({0})</value></data>
   <data name="Log_Disconnected" xml:space="preserve"><value>Disconnected</value></data>
   <data name="Notify_Connected" xml:space="preserve"><value>Connected: {0}</value></data>
@@ -288,6 +303,8 @@ Trust it only if it matches the server's real fingerprint. If the fingerprint ch
   <data name="Settings_ReadCacheDescription" xml:space="preserve"><value>Files read completely or uploaded are kept on this computer and open again without the network, also while the server is away. 0 — off.</value></data>
   <data name="Settings_ReadCacheUsed" xml:space="preserve"><value>In use: {0}</value></data>
   <data name="Settings_ReadCacheClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Settings_WatchChanges" xml:space="preserve"><value>Watch for changes on the server, seconds</value></data>
+  <data name="Settings_WatchChangesDescription" xml:space="preserve"><value>Folders opened recently are checked again at this interval; Explorer shows files added, changed or deleted by others without pressing F5. Applies to the next connection.</value></data>
   <data name="Settings_BlockSystemFiles" xml:space="preserve"><value>Do not create desktop.ini and Thumbs.db</value></data>
   <data name="Settings_BlockSystemFilesDescription" xml:space="preserve"><value>Explorer's service files are not written to the server.</value></data>
   <data name="Settings_Folders" xml:space="preserve"><value>Folders</value></data>

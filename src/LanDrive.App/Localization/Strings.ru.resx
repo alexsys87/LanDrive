@@ -92,6 +92,7 @@
   <data name="Connections_Discover" xml:space="preserve"><value>Найти LanMirror</value></data>
   <data name="Connections_Connect" xml:space="preserve"><value>Подключить</value></data>
   <data name="Connections_Disconnect" xml:space="preserve"><value>Отключить</value></data>
+  <data name="Connections_Wake" xml:space="preserve"><value>Разбудить сервер (Wake-on-LAN)</value></data>
   <data name="Connections_RetryNow" xml:space="preserve"><value>Попробовать сейчас</value></data>
   <data name="Connections_OpenDrive" xml:space="preserve"><value>Открыть диск в проводнике</value></data>
   <data name="Connections_Browse" xml:space="preserve"><value>Обзор файлов</value></data>
@@ -116,6 +117,7 @@
   <data name="Status_Waiting" xml:space="preserve"><value>Сервер недоступен, ожидание</value></data>
   <data name="Status_WaitingRetry" xml:space="preserve"><value>Сервер недоступен, повтор через {0} с</value></data>
   <data name="Status_WaitingForNetwork" xml:space="preserve"><value>Не в разрешённой сети, ожидание</value></data>
+  <data name="Status_Waking" xml:space="preserve"><value>Сервер пробуждается, ожидание запуска</value></data>
   <data name="Status_Uploads" xml:space="preserve"><value>файлов к загрузке: {0} ({1})</value></data>
   <data name="Status_Error" xml:space="preserve"><value>Ошибка</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Не подключено</value></data>
@@ -180,6 +182,17 @@
   <data name="Editor_CurrentNetwork" xml:space="preserve"><value>Сейчас: {0}</value></data>
   <data name="Editor_AddCurrentNetwork" xml:space="preserve"><value>Добавить текущую сеть</value></data>
   <data name="Editor_ShowCurrentNetwork" xml:space="preserve"><value>Показать текущую сеть</value></data>
+  <data name="Editor_WolSection" xml:space="preserve"><value>Wake-on-LAN</value></data>
+  <data name="Editor_WolMac" xml:space="preserve"><value>MAC-адрес сервера</value></data>
+  <data name="Editor_WolDetect" xml:space="preserve"><value>Определить</value></data>
+  <data name="Editor_WolDetecting" xml:space="preserve"><value>Запрос в сеть…</value></data>
+  <data name="Editor_WolFound" xml:space="preserve"><value>Найден: {0}</value></data>
+  <data name="Editor_WolNotFound" xml:space="preserve"><value>Не найден: сервер должен быть включён и находиться в одной сети с этим компьютером.</value></data>
+  <data name="Editor_WolMacInvalid" xml:space="preserve"><value>MAC-адрес должен иметь вид AA:BB:CC:DD:EE:FF.</value></data>
+  <data name="Editor_WolAddress" xml:space="preserve"><value>Куда отправлять</value></data>
+  <data name="Editor_WolAddressPlaceholder" xml:space="preserve"><value>Пусто — во все локальные сети; или широковещательный адрес / роутер</value></data>
+  <data name="Editor_WolOnConnect" xml:space="preserve"><value>Будить сервер при подключении</value></data>
+  <data name="Editor_WolHint" xml:space="preserve"><value>Если при запуске LanDrive, нажатии «Подключить» или появлении в разрешённой сети сервер не отвечает, отправляется пакет и сервер проверяется каждые несколько секунд, пока загружается. Фоновые переподключения его не будят, так что он может засыпать.</value></data>
   <data name="Editor_Test" xml:space="preserve"><value>Проверить подключение</value></data>
   <data name="Editor_Testing" xml:space="preserve"><value>Подключение…</value></data>
   <data name="Editor_TestOk" xml:space="preserve"><value>Работает: {0}, в папке {1} элементов, {2}.</value></data>
@@ -238,6 +251,8 @@
   <data name="Log_WaitingForNetwork" xml:space="preserve"><value>Ожидание сети, в которой разрешено это подключение</value></data>
   <data name="Log_UploadsResumed" xml:space="preserve"><value>Ждут загрузки на сервер сохранённых файлов: {0} ({1})</value></data>
   <data name="Log_UploadsDone" xml:space="preserve"><value>Все сохранённые файлы загружены на сервер</value></data>
+  <data name="Log_WakeSent" xml:space="preserve"><value>Пакет Wake-on-LAN отправлен на {0}</value></data>
+  <data name="Log_WakeFailed" xml:space="preserve"><value>Не удалось отправить пакет Wake-on-LAN: {0}</value></data>
   <data name="Log_ReadCacheCleared" xml:space="preserve"><value>Кэш чтения очищен ({0})</value></data>
   <data name="Log_Disconnected" xml:space="preserve"><value>Отключено</value></data>
   <data name="Notify_Connected" xml:space="preserve"><value>Подключено: {0}</value></data>
@@ -288,6 +303,8 @@
   <data name="Settings_ReadCacheDescription" xml:space="preserve"><value>Прочитанные целиком и загруженные файлы хранятся на компьютере и открываются повторно без сети, в том числе когда сервер недоступен. 0 — выключен.</value></data>
   <data name="Settings_ReadCacheUsed" xml:space="preserve"><value>Занято: {0}</value></data>
   <data name="Settings_ReadCacheClear" xml:space="preserve"><value>Очистить</value></data>
+  <data name="Settings_WatchChanges" xml:space="preserve"><value>Следить за изменениями на сервере, секунд</value></data>
+  <data name="Settings_WatchChangesDescription" xml:space="preserve"><value>Недавно открытые папки проверяются с этим интервалом; проводник показывает файлы, добавленные, изменённые или удалённые другими, без F5. Действует со следующего подключения.</value></data>
   <data name="Settings_BlockSystemFiles" xml:space="preserve"><value>Не создавать desktop.ini и Thumbs.db</value></data>
   <data name="Settings_BlockSystemFilesDescription" xml:space="preserve"><value>Служебные файлы проводника не записываются на сервер.</value></data>
   <data name="Settings_Folders" xml:space="preserve"><value>Папки</value></data>

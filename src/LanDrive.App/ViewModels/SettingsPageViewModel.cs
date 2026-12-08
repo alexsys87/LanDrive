@@ -166,6 +166,8 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
     public bool HideDotFiles { get => S.HideDotFiles; set { S.HideDotFiles = value; Save(); } }
     public bool BlockWindowsSystemFiles { get => S.BlockWindowsSystemFiles; set { S.BlockWindowsSystemFiles = value; Save(); } }
     public bool BackgroundUploads { get => S.BackgroundUploads; set { S.BackgroundUploads = value; Save(); } }
+    public bool WatchServerChanges { get => S.WatchServerChanges; set { S.WatchServerChanges = value; Save(); } }
+    public double WatchInterval { get => S.WatchIntervalSeconds; set { S.WatchIntervalSeconds = (int)Math.Clamp(value, 2, 3600); Save(); } }
     public double ReadCacheMegabytes { get => S.ReadCacheMegabytes; set { S.ReadCacheMegabytes = (long)Math.Clamp(value, 0, 1 << 20); Save(); } }
 
     public string ReadCacheUsedText => Loc.Format("Settings_ReadCacheUsed", Formatting.Size(ConnectionManager.ReadCacheSize()));

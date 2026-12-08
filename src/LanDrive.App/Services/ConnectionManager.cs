@@ -22,6 +22,7 @@ public sealed class ConnectionManager : IDisposable
     private readonly IRemoteFileSystemFactory _factory;
     private readonly IReachability _reachability = new TcpReachability();
     private readonly INetworkEnvironment _network = WindowsNetworkNames.CreateEnvironment();
+    private readonly IWakeOnLan _wakeOnLan = new UdpWakeOnLan();
     private readonly List<ConnectionSupervisor> _supervisors = [];
     private readonly Dictionary<Guid, ConnectionState> _lastStates = [];
     private readonly Dictionary<Guid, string?> _lastMounts = [];
@@ -161,8 +162,16 @@ public sealed class ConnectionManager : IDisposable
     private ConnectionSupervisor CreateSupervisor(ConnectionProfile profile)
     {
         var supervisor = new ConnectionSupervisor(profile, _factory, _reachability, _mounter,
-            () => _settings.Settings.ToConnectionOptions(), CreateVolume, _network);
+            () => _settings.Settings.ToConnectionOptions(), CreateVolume, _network)
+        {
+            WakeOnLan = _wakeOnLan,
+        };
         supervisor.Changed += OnSupervisorChanged;
+        supervisor.WakeSent += (_, error) =>
+        {
+            if (error is null) _log.Info(profile.DisplayName, Loc.Format("Log_WakeSent", profile.WakeOnLanMac));
+            else _log.Warning(profile.DisplayName, Loc.Format("Log_WakeFailed", error.Message));
+        };
         supervisor.OnlineChanged += OnOnlineChanged;
         return supervisor;
     }
@@ -180,6 +189,7 @@ public sealed class ConnectionManager : IDisposable
             BlockWindowsSystemFiles = s.BlockWindowsSystemFiles,
             BackgroundUploads = s.BackgroundUploads,
             ReadCacheBytes = Math.Clamp(s.ReadCacheMegabytes, 0, 1L << 20) * 1024 * 1024,
+            ChangePollInterval = s.WatchServerChanges ? TimeSpan.FromSeconds(Math.Clamp(s.WatchIntervalSeconds, 2, 3600)) : TimeSpan.Zero,
         });
         int lastPending = volume.PendingUploadCount;
         volume.UploadsChanged += (_, _) =>

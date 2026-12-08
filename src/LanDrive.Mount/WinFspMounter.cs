@@ -1,5 +1,6 @@
 using System.Text;
 using Fsp;
+using Fsp.Interop;
 using LanDrive.Core.Connections;
 using LanDrive.Core.Vfs;
 using Microsoft.Win32;
@@ -53,7 +54,8 @@ public sealed class WinFspMounter : IDriveMounter
         }
         string mountPoint = host.MountPoint();
         DriveIcons.Set(mountPoint, DriveIconPath, label);
-        return new MountedDrive(host, mountPoint);
+        var notifier = new ChangeNotifier(host, volume, ex => OperationFailed?.Invoke(this, ex));
+        return new MountedDrive(host, mountPoint, notifier);
     }
 
     private static string? NormalizeLetter(string? letter)
@@ -85,7 +87,7 @@ public sealed class WinFspMounter : IDriveMounter
 
     private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max];
 
-    private sealed class MountedDrive(FileSystemHost host, string mountPoint) : IMountedDrive
+    private sealed class MountedDrive(FileSystemHost host, string mountPoint, ChangeNotifier notifier) : IMountedDrive
     {
         private int _disposed;
 
@@ -94,10 +96,90 @@ public sealed class WinFspMounter : IDriveMounter
         public void Dispose()
         {
             if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+            notifier.Dispose();
             DriveIcons.Remove(MountPoint);
             host.Unmount();
             host.Dispose();
         }
+    }
+}
+
+/// <summary>
+/// Passes changes found on the server to Windows (Explorer refreshes open folders, WinFsp drops cached metadata).
+/// Runs on its own thread: WinFsp must not be notified from inside a file system operation.
+/// </summary>
+internal sealed class ChangeNotifier : IDisposable
+{
+    private const int StatusSuccess = 0;
+    private readonly FileSystemHost _host;
+    private readonly DriveVolume _volume;
+    private readonly Action<Exception> _error;
+    private readonly System.Threading.Channels.Channel<IReadOnlyList<DriveChange>> _queue =
+        System.Threading.Channels.Channel.CreateUnbounded<IReadOnlyList<DriveChange>>(new() { SingleReader = true });
+    private readonly Task _worker;
+    private bool _reported;
+
+    public ChangeNotifier(FileSystemHost host, DriveVolume volume, Action<Exception> error)
+    {
+        _host = host;
+        _volume = volume;
+        _error = error;
+        volume.ChangesDetected += OnChanges;
+        _worker = Task.Run(RunAsync);
+    }
+
+    private void OnChanges(object? sender, IReadOnlyList<DriveChange> changes) => _queue.Writer.TryWrite(changes);
+
+    internal static NotifyInfo ToNotifyInfo(DriveChange change) => new()
+    {
+        FileName = change.Path.Replace('/', '\\'),
+        Action = change.Kind switch
+        {
+            DriveChangeKind.Added => NotifyAction.Added,
+            DriveChangeKind.Removed => NotifyAction.Removed,
+            _ => NotifyAction.Modified,
+        },
+        Filter = change.Kind == DriveChangeKind.Modified
+            ? NotifyFilter.ChangeSize | NotifyFilter.ChangeLastWrite
+            : change.IsDirectory ? NotifyFilter.ChangeDirName : NotifyFilter.ChangeFileName,
+    };
+
+    private async Task RunAsync()
+    {
+        await foreach (var changes in _queue.Reader.ReadAllAsync().ConfigureAwait(false))
+        {
+            var batch = new List<DriveChange>(changes);
+            while (_queue.Reader.TryRead(out var more)) batch.AddRange(more);
+            var infos = batch.Select(ToNotifyInfo).ToArray();
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                try
+                {
+                    if (_host.NotifyBegin(500) == StatusSuccess)
+                    {
+                        try { _host.Notify(infos); }
+                        finally { _host.NotifyEnd(); }
+                        break;
+                    }
+                }
+                catch (Exception ex) when (ex is EntryPointNotFoundException or DllNotFoundException or InvalidOperationException
+                    or System.Runtime.InteropServices.SEHException)
+                {
+                    if (!_reported) _error(new InvalidOperationException("WinFsp change notifications failed: " + ex.Message, ex));
+                    _reported = true;
+                    break;
+                }
+                await Task.Delay(200).ConfigureAwait(false); // a rename is in progress
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        _volume.ChangesDetected -= OnChanges;
+        _queue.Writer.TryComplete();
+        try { _worker.Wait(TimeSpan.FromSeconds(3)); }
+        catch (AggregateException) { }
     }
 }
 

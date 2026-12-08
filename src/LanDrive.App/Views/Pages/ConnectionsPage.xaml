@@ -102,6 +102,9 @@
                                     <ui:Button Margin="4,0,0,4" Command="{Binding RetryNowCommand}" Icon="{ui:SymbolIcon ArrowClockwise24}"
                                                ToolTip="{loc:Tr Connections_RetryNow}"
                                                Visibility="{Binding IsWaiting, Converter={StaticResource BoolToVisibility}}" />
+                                    <ui:Button Margin="4,0,0,4" Command="{Binding WakeCommand}" Icon="{ui:SymbolIcon Power24}"
+                                               ToolTip="{loc:Tr Connections_Wake}"
+                                               Visibility="{Binding ShowWake, Converter={StaticResource BoolToVisibility}}" />
                                     <ui:Button Margin="4,0,0,4" Command="{Binding OpenDriveCommand}" Icon="{ui:SymbolIcon FolderOpen24}"
                                                ToolTip="{loc:Tr Connections_OpenDrive}" />
                                     <ui:Button Margin="4,0,0,4" Command="{Binding BrowseCommand}" Icon="{ui:SymbolIcon DocumentFolder24}"

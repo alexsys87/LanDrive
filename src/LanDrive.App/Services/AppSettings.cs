@@ -69,6 +69,9 @@ public sealed class AppSettings
     public bool BlockWindowsSystemFiles { get; set; } = true;
     /// <summary>Upload saved files in the background (also while the server is away).</summary>
     public bool BackgroundUploads { get; set; } = true;
+    /// <summary>List open folders again regularly and tell Explorer about changes made on the server by others.</summary>
+    public bool WatchServerChanges { get; set; } = true;
+    public int WatchIntervalSeconds { get; set; } = 15;
     /// <summary>Read cache per connection, MB (0 — off).</summary>
     public long ReadCacheMegabytes { get; set; } = 2048;
 

@@ -340,7 +340,8 @@ public sealed partial class BrowserPageViewModel : LocalizedViewModel
 
     private void Changed(string path)
     {
-        Connection?.Volume?.Invalidate(path);
+        // Lists the folder again through the drive too, so that Explorer shows the change.
+        if (Connection?.Volume is { } volume) _ = volume.ChangedOutsideAsync(path);
         _ = LoadAsync();
     }
 }

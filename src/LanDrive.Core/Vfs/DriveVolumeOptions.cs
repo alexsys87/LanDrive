@@ -43,6 +43,18 @@ public sealed record DriveVolumeOptions
     /// <summary>Larger files are not cached (0 — a quarter of the cache).</summary>
     public long ReadCacheMaxFileBytes { get; init; }
 
+    /// <summary>
+    /// How often folders shown recently are listed again to find changes made on the server by others, which are
+    /// reported through <see cref="DriveVolume.ChangesDetected"/> (Explorer refreshes). Zero — off.
+    /// </summary>
+    public TimeSpan ChangePollInterval { get; init; }
+
+    /// <summary>At most this many of the most recently shown folders are watched.</summary>
+    public int WatchedFolderLimit { get; init; } = 16;
+
+    /// <summary>A folder is watched for this long after it was last shown.</summary>
+    public TimeSpan WatchWindow { get; init; } = TimeSpan.FromMinutes(10);
+
     /// <summary>Space reported when the server cannot tell (bytes).</summary>
     public long FallbackTotalBytes { get; init; } = 1L << 40;
 }

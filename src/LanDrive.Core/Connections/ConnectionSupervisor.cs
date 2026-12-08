@@ -41,6 +41,52 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
         _rules = NetworkRules.Parse(profile.NetworkRules);
     }
 
+    /// <summary>Sends Wake-on-LAN packets (null — waking is not available).</summary>
+    public IWakeOnLan? WakeOnLan { get; init; }
+
+    /// <summary>Pause between checks while a woken server boots.</summary>
+    public TimeSpan WakeRetryInterval { get; init; } = TimeSpan.FromSeconds(3);
+
+    /// <summary>The profile has a valid MAC address and the server is reached over the network.</summary>
+    public bool CanWake => WakeOnLan is not null && Profile.ProbeHost is not null && WakeOnLanPacket.TryParseMac(Profile.WakeOnLanMac, out _);
+
+    /// <summary>When the last Wake-on-LAN packet was sent.</summary>
+    public DateTime? WakeSentUtc { get; private set; }
+
+    /// <summary>A packet was sent recently and the server is not connected yet: it is probably booting.</summary>
+    public bool IsWaking => WakeSentUtc is { } sent && State != ConnectionState.Connected
+        && DateTime.UtcNow < sent + TimeSpan.FromSeconds(Math.Clamp(Profile.WakeWaitSeconds, 10, 1800));
+
+    /// <summary>A Wake-on-LAN packet was sent (null) or could not be sent (the error).</summary>
+    public event EventHandler<Exception?>? WakeSent;
+
+    private volatile bool _wakeOnNextFailure;
+
+    /// <summary>Sends a Wake-on-LAN packet now and checks for the server often while it boots.</summary>
+    public async Task WakeAsync(CancellationToken cancellationToken = default)
+    {
+        await SendWakeAsync(cancellationToken).ConfigureAwait(false);
+        _wakeOnNextFailure = false;
+        if (IsRunning) _retry.Set();
+        else StartCore(wake: false);
+    }
+
+    private async Task SendWakeAsync(CancellationToken ct)
+    {
+        if (WakeOnLan is not { } wol || !WakeOnLanPacket.TryParseMac(Profile.WakeOnLanMac, out var mac)) return;
+        try
+        {
+            await wol.SendAsync(mac, Profile.WakeOnLanAddress, Profile.WakeOnLanPort, ct).ConfigureAwait(false);
+            WakeSentUtc = DateTime.UtcNow;
+            WakeSent?.Invoke(this, null);
+        }
+        catch (Exception ex) when (ex is System.Net.Sockets.SocketException or ArgumentException or InvalidOperationException)
+        {
+            WakeSent?.Invoke(this, ex);
+        }
+        RaiseChanged();
+    }
+
     /// <summary>How often the network is checked against the rules while waiting for an allowed one.</summary>
     public TimeSpan NetworkRecheckInterval { get; init; } = TimeSpan.FromSeconds(30);
 
@@ -86,11 +132,14 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
     /// <summary>Raised when the connection is established (true) or lost (false) after having been established.</summary>
     public event EventHandler<bool>? OnlineChanged;
 
-    public void Start()
+    public void Start() => StartCore(wake: true);
+
+    private void StartCore(bool wake)
     {
         lock (_gate)
         {
             if (IsRunning) return;
+            _wakeOnNextFailure = wake;
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
             LastError = null;
@@ -126,6 +175,7 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
     /// <summary>Skips the current wait (the user pressed "Connect now" or the network came up).</summary>
     public void RetryNow()
     {
+        _wakeOnNextFailure = true;
         _retry.Set();
         if (!IsRunning) Start();
     }
@@ -187,6 +237,7 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
             if (!IsNetworkAllowed())
             {
                 await WaitForNetworkAsync(ct).ConfigureAwait(false);
+                _wakeOnNextFailure = true; // arriving in the network is like pressing "Connect"
                 continue;
             }
 
@@ -195,8 +246,13 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
                 || await _reachability.IsReachableAsync(probeHost, profile.EffectivePort, options.ConnectTimeout, ct).ConfigureAwait(false);
             if (!reachable)
             {
+                if (_wakeOnNextFailure)
+                {
+                    _wakeOnNextFailure = false;
+                    if (profile.WakeOnConnect && CanWake) await SendWakeAsync(ct).ConfigureAwait(false);
+                }
                 Fail(new RemoteException(RemoteError.ConnectionLost, $"{profile.ProbeHost}:{profile.EffectivePort} is not reachable."));
-                if (!profile.AutoReconnect && !wasOnline) { SetState(ConnectionState.Error); return; }
+                if (!profile.AutoReconnect && !wasOnline && !IsWaking) { SetState(ConnectionState.Error); return; }
                 await WaitBeforeRetryAsync(options, ct).ConfigureAwait(false);
                 continue;
             }
@@ -228,7 +284,7 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
                     ? new RemoteException(RemoteError.Timeout, "The server did not answer in time.", ex)
                     : RemoteException.From(ex);
                 Fail(error);
-                if (error.IsFatalForConnect || (!profile.AutoReconnect && !wasOnline))
+                if (error.IsFatalForConnect || (!profile.AutoReconnect && !wasOnline && !IsWaking))
                 {
                     SetState(ConnectionState.Error);
                     return;
@@ -238,6 +294,7 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
             }
 
             _current = fs;
+            _wakeOnNextFailure = false;
             Transport = fs.TransportName;
             ConnectedSinceUtc = DateTime.UtcNow;
             NextRetryUtc = null;
@@ -251,6 +308,7 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
             OnlineChanged?.Invoke(this, true); // after mounting: handlers may open the drive
 
             _volume?.ResumeUploads();
+            _volume?.CheckForChanges();
 
             await MonitorAsync(fs, options, ct).ConfigureAwait(false);
             if (ct.IsCancellationRequested) return;
@@ -328,7 +386,8 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
 
     private async Task WaitBeforeRetryAsync(ConnectionOptions options, CancellationToken ct)
     {
-        var delay = options.RetryDelay(Attempt++);
+        // While a woken server boots, check often (and do not grow the pause).
+        var delay = IsWaking ? WakeRetryInterval : options.RetryDelay(Attempt++);
         NextRetryUtc = DateTime.UtcNow + delay;
         SetState(ConnectionState.WaitingForServer);
         if (_retry.Consume()) return;

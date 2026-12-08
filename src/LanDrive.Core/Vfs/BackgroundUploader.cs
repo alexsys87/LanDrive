@@ -63,6 +63,9 @@ public sealed class BackgroundUploader : IDisposable
     public TimeSpan RetryDelay { get; }
     public TimeSpan PollInterval { get; }
 
+    /// <summary>Called right before a file is sent.</summary>
+    public Action<PendingUpload>? Starting { get; set; }
+
     /// <summary>Called after a successful upload, before the data file is deleted (it may be moved away, e.g. into the read cache).</summary>
     public Func<PendingUpload, string, Task>? Uploaded { get; set; }
 
@@ -256,6 +259,7 @@ public sealed class BackgroundUploader : IDisposable
         string path = item.RemotePath;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         lock (_lock) _currentCts = cts;
+        Starting?.Invoke(item);
         try
         {
             await _session.ExecuteAsync(async (fs, t) =>

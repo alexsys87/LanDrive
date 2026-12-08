@@ -56,6 +56,11 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     [ObservableProperty] private bool _openExplorerOnMount;
     [ObservableProperty] private bool _autoConnect;
     [ObservableProperty] private string _networkRules = "";
+    [ObservableProperty] private string _wakeOnLanMac = "";
+    [ObservableProperty] private string _wakeOnLanAddress = "";
+    [ObservableProperty] private string _wakeOnLanPort = "";
+    [ObservableProperty] private bool _wakeOnConnect;
+    [ObservableProperty] private string _wakeOnLanStatus = "";
     [ObservableProperty] private string _currentNetworkText = "";
     [ObservableProperty] private bool _autoReconnect;
     [ObservableProperty] private string? _testResult;
@@ -138,6 +143,11 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
         _autoConnect = profile.AutoConnect;
         _autoReconnect = profile.AutoReconnect;
         _networkRules = profile.NetworkRules;
+        _wakeOnLanMac = profile.WakeOnLanMac;
+        _wakeOnLanAddress = profile.WakeOnLanAddress;
+        _wakeOnLanPort = profile.WakeOnLanPort is > 0 and not WakeOnLanPacket.DefaultPort
+            ? profile.WakeOnLanPort.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+        _wakeOnConnect = profile.WakeOnConnect;
     }
 
     public bool IsNew { get; }
@@ -248,6 +258,28 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
         OnPropertyChanged(nameof(HasNetworkRulesError));
     }
 
+    /// <summary>Asks the network for the server's MAC address (it must be on and in this network).</summary>
+    [RelayCommand]
+    private async Task DetectMacAsync()
+    {
+        string host = CleanHost(Host);
+        if (string.IsNullOrWhiteSpace(host))
+        {
+            WakeOnLanStatus = Loc.Get("Editor_HostRequired");
+            return;
+        }
+        WakeOnLanStatus = Loc.Get("Editor_WolDetecting");
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var mac = await ArpLookup.FindMacAsync(host, cts.Token);
+        if (mac is null)
+        {
+            WakeOnLanStatus = Loc.Get("Editor_WolNotFound");
+            return;
+        }
+        WakeOnLanMac = WakeOnLanPacket.Format(mac);
+        WakeOnLanStatus = Loc.Format("Editor_WolFound", WakeOnLanMac);
+    }
+
     /// <summary>Shows the current network (computed on demand: it may start netsh).</summary>
     [RelayCommand]
     private void RefreshCurrentNetwork() =>
@@ -286,6 +318,17 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
             ValidationError = Loc.Get("Editor_HostRequired");
             return null;
         }
+        if (IsServer && !string.IsNullOrWhiteSpace(WakeOnLanMac) && !WakeOnLanPacket.TryParseMac(WakeOnLanMac, out _))
+        {
+            ValidationError = Loc.Get("Editor_WolMacInvalid");
+            return null;
+        }
+        int wolPort = WakeOnLanPacket.DefaultPort;
+        if (!string.IsNullOrWhiteSpace(WakeOnLanPort) && (!int.TryParse(WakeOnLanPort, out wolPort) || wolPort is < 1 or > 65535))
+        {
+            ValidationError = Loc.Get("Editor_PortInvalid");
+            return null;
+        }
         int port = 0;
         if (!string.IsNullOrWhiteSpace(Port) && (!int.TryParse(Port, out port) || port is < 1 or > 65535))
         {
@@ -319,6 +362,10 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
         p.OpenExplorerOnMount = OpenExplorerOnMount;
         p.AutoConnect = AutoConnect;
         p.AutoReconnect = AutoReconnect;
+        p.WakeOnLanMac = IsServer && WakeOnLanPacket.TryParseMac(WakeOnLanMac, out var macBytes) ? WakeOnLanPacket.Format(macBytes) : "";
+        p.WakeOnLanAddress = IsServer ? WakeOnLanAddress.Trim() : "";
+        p.WakeOnLanPort = wolPort;
+        p.WakeOnConnect = WakeOnConnect;
         p.NetworkRules = string.Join(Environment.NewLine,
             NetworkRules.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim()).Where(l => l.Length > 0));
         p.ProtectedRefreshToken = IsCloud ? _protectedRefreshToken : null;

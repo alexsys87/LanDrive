@@ -80,6 +80,17 @@ public sealed class ConnectionProfile
     /// </summary>
     public string NetworkRules { get; set; } = "";
 
+    // Wake-on-LAN
+    /// <summary>MAC address of the server's network card ("" — Wake-on-LAN off).</summary>
+    public string WakeOnLanMac { get; set; } = "";
+    /// <summary>Where to send the packet: a broadcast address or a host ("" — every local network).</summary>
+    public string WakeOnLanAddress { get; set; } = "";
+    public int WakeOnLanPort { get; set; } = WakeOnLanPacket.DefaultPort;
+    /// <summary>Wake the server when connecting finds it off (program start, "Connect", arriving in an allowed network).</summary>
+    public bool WakeOnConnect { get; set; } = true;
+    /// <summary>How long to keep checking often after waking it (the server boots), seconds.</summary>
+    public int WakeWaitSeconds { get; set; } = 180;
+
     /// <summary>Port actually used: <see cref="Port"/> or the protocol default.</summary>
     [JsonIgnore]
     public int EffectivePort => Port > 0 ? Port : DefaultPort(Protocol, FtpSecurity, UseHttps, LanMirrorTransport);

@@ -85,6 +85,7 @@ public static class MountTest
                         BackgroundUploads = background,
                         ReadCacheBytes = background ? 64L << 20 : 0,
                         UploadPollInterval = TimeSpan.FromMilliseconds(200),
+                        ChangePollInterval = TimeSpan.FromSeconds(1),
                     }));
                 await RunSuiteAsync(supervisor, Step);
                 supervisor = null;
@@ -166,6 +167,21 @@ public static class MountTest
         Check(tmp.Count == 2, "server listing: " + string.Join(", ", tmp.Select(i => i.Name)));
         if (supervisor.Volume?.Cache is { } cache) step($"read cache: {cache.Count} files, {cache.TotalBytes} bytes");
         step("server has the files");
+
+        // A file added on the server by someone else: Explorer (here a FileSystemWatcher) must hear about it.
+        using (var watcher = new FileSystemWatcher(dir) { NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Size })
+        {
+            var created = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            watcher.Created += (_, e) => created.TrySetResult(e.Name ?? "");
+            watcher.EnableRaisingEvents = true;
+            _ = Directory.GetFiles(dir); // the folder is shown, so it is watched
+            await supervisor.ExecuteAsync((fs, ct) => fs.UploadAsync(remoteDir + "/from-server.txt", new MemoryStream("remote"u8.ToArray()), null, null, ct));
+            string name = await created.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            Check(name == "from-server.txt", "change notification: " + name);
+            Check(File.ReadAllText(Path.Combine(dir, "from-server.txt")) == "remote", "file added on the server is readable");
+            File.Delete(Path.Combine(dir, "from-server.txt"));
+        }
+        step("change made on the server reached Explorer");
 
         File.Delete(renamed);
         File.Delete(Path.Combine(dir, "small.txt"));

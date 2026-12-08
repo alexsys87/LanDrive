@@ -168,6 +168,20 @@
                 <ui:NumberBox Width="140" MaxDecimalPlaces="0" Maximum="3600" Minimum="0" SpinButtonPlacementMode="Compact"
                               Value="{Binding DirectoryCache, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
             </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon ArrowSync24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_WatchChanges}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_WatchChangesDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:NumberBox Width="140" MaxDecimalPlaces="0" Maximum="3600" Minimum="2" SpinButtonPlacementMode="Compact"
+                                  IsEnabled="{Binding WatchServerChanges}"
+                                  Value="{Binding WatchInterval, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                    <ui:ToggleSwitch Margin="12,0,0,0" IsChecked="{Binding WatchServerChanges}" />
+                </StackPanel>
+            </ui:CardControl>
             <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon EyeOff24}">
                 <ui:CardControl.Header>
                     <StackPanel>

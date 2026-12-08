@@ -63,7 +63,9 @@ jobs:
       - name: Install WiX and standard installer UI
         run: |
           dotnet tool install --global wix --version 5.0.2
-          wix extension add --global WixToolset.UI.wixext/5.0.2 WixToolset.Bal.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+          wix extension add --global WixToolset.UI.wixext/5.0.2
+          wix extension add --global WixToolset.Bal.wixext/5.0.2
+          wix extension add --global WixToolset.Util.wixext/5.0.2
 
       - name: Build and test the MSI
         run: |

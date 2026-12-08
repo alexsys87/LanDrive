@@ -9,7 +9,7 @@ public enum LogLevel { Info, Warning, Error }
 
 public sealed record LogEntry(DateTime Time, LogLevel Level, string Source, string Message)
 {
-    public string TimeText => Time.ToString("HH:mm:ss");
+    public string TimeText => Time.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
     public override string ToString() => $"{Time:yyyy-MM-dd HH:mm:ss} [{Level}] {Source}: {Message}";
 }
 

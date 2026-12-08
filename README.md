@@ -107,7 +107,9 @@ dotnet test tests/LanDrive.Protocols.Tests
 
 ```powershell
 dotnet tool install --global wix --version 5.0.2
-wix extension add --global WixToolset.UI.wixext/5.0.2 WixToolset.Bal.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+wix extension add --global WixToolset.UI.wixext/5.0.2
+wix extension add --global WixToolset.Bal.wixext/5.0.2
+wix extension add --global WixToolset.Util.wixext/5.0.2
 dotnet publish src/LanDrive.App -f net10.0-windows -p:PublishProfile=win-x64-standalone -o publish/standalone
 ./installer/Build-Msi.ps1 -PublishDirectory publish/standalone -DotNetMajor 10 -ProductVersion 0.1.0
 ./installer/Build-Bundle.ps1 -MsiPath artifacts/LanDrive-net10-win-x64.msi -WinFspMsiPath winfsp-2.x.msi -DotNetMajor 10 -ProductVersion 0.1.0

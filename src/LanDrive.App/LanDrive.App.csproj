@@ -14,7 +14,7 @@
     <!-- Only these satellite assemblies are copied (others come from referenced packages). -->
     <SatelliteResourceLanguages>en;ru</SatelliteResourceLanguages>
     <!-- CA1822: data-bound members must be instance members. CA1001: app-lifetime singletons. -->
-    <NoWarn>$(NoWarn);CA1822;CA1001;WFO0003</NoWarn>
+    <NoWarn>$(NoWarn);CA1822;CA1001;WFO0003;WFAC010</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

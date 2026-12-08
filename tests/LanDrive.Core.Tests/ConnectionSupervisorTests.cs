@@ -6,6 +6,8 @@ namespace LanDrive.Core.Tests;
 
 public class ConnectionSupervisorTests
 {
+    private static readonly bool[] OnlineOfflineOnline = [true, false, true];
+
     private static readonly ConnectionOptions Fast = new()
     {
         ConnectTimeout = TimeSpan.FromSeconds(1),
@@ -80,7 +82,7 @@ public class ConnectionSupervisorTests
         Assert.Equal(1, mounter.Mounts);
         Assert.Equal(0, mounter.Unmounts);
         Assert.True(factory.Created[0].Disposed);
-        lock (online) Assert.Equal(new[] { true, false, true }, online.Take(3).ToArray());
+        lock (online) Assert.Equal(OnlineOfflineOnline, online.Take(3).ToArray());
         await s.StopAsync();
     }
 

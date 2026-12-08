@@ -1,3 +1,4 @@
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LanDrive.App.Localization;
@@ -16,6 +17,7 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     private readonly ConnectionManager _manager;
     private readonly WindowService _windows;
     private readonly CloudApps _cloudApps;
+    private readonly RcloneService _rclone;
     private CancellationTokenSource? _signIn;
     private string? _protectedRefreshToken;
     private string? _oauthClientId;
@@ -24,7 +26,7 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     [ObservableProperty] private string _name;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSsh), nameof(IsFtp), nameof(IsHttp), nameof(IsLanMirror), nameof(PortPlaceholder), nameof(UsesTls),
-        nameof(RemotePathHint), nameof(IsCloud), nameof(IsServer), nameof(CloudStatus), nameof(SignInText), nameof(IsSignedIn))]
+        nameof(RemotePathHint), nameof(IsCloud), nameof(IsServer), nameof(CloudStatus), nameof(SignInText), nameof(IsSignedIn), nameof(IsRclone))]
     private LocalizedOption<RemoteProtocol> _selectedProtocol;
     [ObservableProperty] private string _host;
     [ObservableProperty] private string _port;
@@ -69,9 +71,19 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CloudStatus))]
     private string? _signInError;
+    [ObservableProperty] private string _rcloneRemote;
+    [ObservableProperty] private string? _rcloneStatus;
 
-    public ConnectionEditorViewModel(ConnectionProfile profile, bool isNew, ConnectionManager manager, WindowService windows, CloudApps cloudApps)
+    public ConnectionEditorViewModel(ConnectionProfile profile, bool isNew, ConnectionManager manager, WindowService windows, CloudApps cloudApps,
+        RcloneService rclone)
     {
+        _rclone = rclone;
+        _rcloneRemote = profile.RcloneRemote;
+        if (profile.Protocol == RemoteProtocol.Rclone) _ = LoadRemotesAsync();
+        rclone.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(RcloneService.IsInstalled) or nameof(RcloneService.InstalledVersion)) OnPropertyChanged(nameof(RcloneMissing));
+        };
         _original = profile;
         _manager = manager;
         _windows = windows;
@@ -140,7 +152,50 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
 
     public bool IsLanMirror => Protocol == RemoteProtocol.LanMirror;
     public bool IsCloud => Protocol is RemoteProtocol.Dropbox or RemoteProtocol.OneDrive;
-    public bool IsServer => !IsCloud;
+    public bool IsRclone => Protocol == RemoteProtocol.Rclone;
+    public bool IsServer => !IsCloud && !IsRclone;
+
+    public RcloneService Rclone => _rclone;
+    public bool RcloneMissing => !_rclone.IsInstalled;
+    public System.Collections.ObjectModel.ObservableCollection<string> RcloneRemotes { get; } = [];
+
+    partial void OnSelectedProtocolChanged(LocalizedOption<RemoteProtocol> value)
+    {
+        if (value.Value == RemoteProtocol.Rclone && RcloneRemotes.Count == 0) _ = LoadRemotesAsync();
+    }
+
+    [RelayCommand]
+    private async Task LoadRemotesAsync()
+    {
+        if (!_rclone.IsInstalled)
+        {
+            RcloneStatus = Loc.Get("Rclone_NotInstalled");
+            return;
+        }
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            var remotes = await _rclone.ListRemotesAsync(cts.Token);
+            RcloneRemotes.Clear();
+            foreach (var r in remotes) RcloneRemotes.Add(r);
+            RcloneStatus = remotes.Count == 0 ? Loc.Get("Editor_RcloneNoRemotes") : Loc.Format("Editor_RcloneRemotes", remotes.Count);
+            if (string.IsNullOrWhiteSpace(RcloneRemote) && remotes.Count > 0) RcloneRemote = remotes[0];
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or OperationCanceledException or System.ComponentModel.Win32Exception or IOException)
+        {
+            RcloneStatus = Loc.Format("Editor_RcloneListFailed", ex.Message);
+        }
+    }
+
+    [RelayCommand]
+    private async Task DownloadRcloneAsync()
+    {
+        if (await _rclone.InstallOrUpdateAsync()) await LoadRemotesAsync();
+        OnPropertyChanged(nameof(RcloneMissing));
+    }
+
+    [RelayCommand]
+    private void ConfigureRclone() => _rclone.OpenConfig();
 
     /// <summary>Signed in to the cloud of the selected protocol (switching the protocol needs a new sign-in).</summary>
     public bool IsSignedIn => _protectedRefreshToken is not null && _tokenProtocol == Protocol;
@@ -161,7 +216,7 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     public string PortPlaceholder => ConnectionProfile.DefaultPort(Protocol, SelectedFtpSecurity.Value, UseHttps, Transport)
         .ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    public string RemotePathHint => Loc.Get(IsCloud ? "Editor_RemotePathCloudHint" : IsHttp ? "Editor_RemotePathHttpHint" : "Editor_RemotePathHint");
+    public string RemotePathHint => Loc.Get(IsRclone ? "Editor_RemotePathRcloneHint" : IsCloud ? "Editor_RemotePathCloudHint" : IsHttp ? "Editor_RemotePathHttpHint" : "Editor_RemotePathHint");
 
     public bool WinFspMissing => !WinFspSetup.IsInstalled;
 
@@ -176,13 +231,18 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     public ConnectionProfile? ToProfile()
     {
         ValidationError = null;
-        string host = IsCloud ? "" : CleanHost(Host);
+        string host = IsServer ? CleanHost(Host) : "";
+        if (IsRclone && string.IsNullOrWhiteSpace(RcloneRemote))
+        {
+            ValidationError = Loc.Get("Editor_RcloneRemoteRequired");
+            return null;
+        }
         if (IsCloud && !IsSignedIn)
         {
             ValidationError = Loc.Format("Editor_SignInRequired", Protocol.ToString());
             return null;
         }
-        if (!IsCloud && string.IsNullOrWhiteSpace(host))
+        if (IsServer && string.IsNullOrWhiteSpace(host))
         {
             ValidationError = Loc.Get("Editor_HostRequired");
             return null;
@@ -194,7 +254,9 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
             return null;
         }
         var p = _original.Clone();
-        p.Name = string.IsNullOrWhiteSpace(Name) && IsCloud ? $"{Protocol} {CloudAccount}".Trim() : Name.Trim();
+        p.Name = string.IsNullOrWhiteSpace(Name) && IsCloud ? $"{Protocol} {CloudAccount}".Trim()
+            : string.IsNullOrWhiteSpace(Name) && IsRclone ? RcloneRemote.Trim().TrimEnd(':') : Name.Trim();
+        p.RcloneRemote = IsRclone ? RcloneRemote.Trim() : "";
         p.Protocol = Protocol;
         p.Host = host;
         p.Port = port;

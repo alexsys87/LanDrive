@@ -227,3 +227,52 @@ public class CloudTests
         return port;
     }
 }
+
+/// <summary>rclone serve webdav with the on-the-fly local backend (LANDRIVE_TEST_RCLONE = path of rclone).</summary>
+public class RcloneLiveTests
+{
+    [Fact]
+    public async Task RcloneLocalRemote()
+    {
+        string? exe = Environment.GetEnvironmentVariable("LANDRIVE_TEST_RCLONE");
+        if (string.IsNullOrWhiteSpace(exe)) return;
+        string root = Path.Combine(Path.GetTempPath(), "landrive-rclone-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var profile = new ConnectionProfile { Protocol = RemoteProtocol.Rclone, RcloneRemote = ":local:", RemotePath = root };
+            Assert.Null(profile.ProbeHost);
+            var factory = new RemoteFileSystemFactory(new PlainSecretProtector(), rclone: () => new LanDrive.Core.Protocols.Rclone.RcloneSettings(exe, null));
+            await using var fs = factory.Create(profile, new ConnectionOptions());
+            await fs.ConnectAsync(CancellationToken.None);
+            Assert.StartsWith("rclone", fs.TransportName, StringComparison.Ordinal);
+            await LiveServerTests.ContractAsync(fs);
+            await LiveServerTests.DriveVolumeAsync(fs);
+            Assert.Empty(Directory.EnumerateFileSystemEntries(root));
+        }
+        finally
+        {
+            try { Directory.Delete(root, true); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
+    public async Task UnknownRemoteIsReported()
+    {
+        string? exe = Environment.GetEnvironmentVariable("LANDRIVE_TEST_RCLONE");
+        if (string.IsNullOrWhiteSpace(exe)) return;
+        string config = Path.Combine(Path.GetTempPath(), "landrive-empty-" + Guid.NewGuid().ToString("N") + ".conf");
+        File.WriteAllText(config, "");
+        try
+        {
+            var fs = new LanDrive.Core.Protocols.Rclone.RcloneFileSystem(new(exe, config, "nosuchremote", "", false, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(20)));
+            var ex = await Assert.ThrowsAsync<RemoteException>(() => fs.ConnectAsync(CancellationToken.None));
+            Assert.Equal(RemoteError.NotFound, ex.Error);
+            fs.Dispose();
+        }
+        finally
+        {
+            File.Delete(config);
+        }
+    }
+}

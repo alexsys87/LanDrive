@@ -159,7 +159,8 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
             var profile = Profile;
 
             SetState(Attempt == 0 ? ConnectionState.Connecting : State);
-            bool reachable = await _reachability.IsReachableAsync(profile.ProbeHost, profile.EffectivePort, options.ConnectTimeout, ct).ConfigureAwait(false);
+            bool reachable = profile.ProbeHost is not { } probeHost
+                || await _reachability.IsReachableAsync(probeHost, profile.EffectivePort, options.ConnectTimeout, ct).ConfigureAwait(false);
             if (!reachable)
             {
                 Fail(new RemoteException(RemoteError.ConnectionLost, $"{profile.ProbeHost}:{profile.EffectivePort} is not reachable."));

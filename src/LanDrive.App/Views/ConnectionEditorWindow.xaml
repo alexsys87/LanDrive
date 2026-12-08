@@ -81,6 +81,31 @@
                     </ui:Card>
                     <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{loc:Tr Editor_CloudHint}" />
                 </StackPanel>
+                <!-- rclone: any remote of the rclone configuration -->
+                <StackPanel Visibility="{Binding IsRclone, Converter={StaticResource BoolToVisibility}}">
+                    <ui:InfoBar Margin="0,8,0,0" IsClosable="False" IsOpen="{Binding RcloneMissing, Mode=OneWay}" Message="{loc:Tr Editor_RcloneMissing}"
+                                Severity="Warning" />
+                    <StackPanel Margin="0,4,0,0" Orientation="Horizontal" Visibility="{Binding RcloneMissing, Converter={StaticResource BoolToVisibility}}">
+                        <ui:Button Appearance="Primary" Command="{Binding DownloadRcloneCommand}" Content="{loc:Tr Rclone_Download}" Icon="{ui:SymbolIcon ArrowDownload24}" />
+                        <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" Text="{Binding Rclone.StatusText}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Editor_RcloneRemote}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox Grid.Column="0" IsEditable="True" ItemsSource="{Binding RcloneRemotes}" Text="{Binding RcloneRemote, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:Button Grid.Column="1" Margin="8,0,0,0" Command="{Binding LoadRemotesCommand}" Icon="{ui:SymbolIcon ArrowClockwise24}"
+                                   ToolTip="{loc:Tr Editor_RcloneRefresh}" />
+                        <ui:Button Grid.Column="2" Margin="8,0,0,0" Command="{Binding ConfigureRcloneCommand}" Content="{loc:Tr Rclone_Configure}"
+                                   Icon="{ui:SymbolIcon WindowConsole20}" />
+                    </Grid>
+                    <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{Binding RcloneStatus}"
+                               Visibility="{Binding RcloneStatus, Converter={StaticResource NullToVisibility}}" />
+                    <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{loc:Tr Editor_RcloneHint}" />
+                </StackPanel>
                 <StackPanel Visibility="{Binding IsServer, Converter={StaticResource BoolToVisibility}}">
                 <Grid>
                     <Grid.ColumnDefinitions>

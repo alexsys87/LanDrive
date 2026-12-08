@@ -33,6 +33,8 @@ public sealed partial class ConnectionItemViewModel : LocalizedViewModel, IDispo
     {
         get
         {
+            if (Profile.Protocol == RemoteProtocol.Rclone)
+                return LanDrive.Core.Protocols.Rclone.RcloneTool.RemoteSpec(Profile.RcloneRemote, Profile.RemotePath);
             if (Profile.IsCloud)
                 return (Profile.CloudAccount ?? Profile.Protocol.ToString()) + (string.IsNullOrWhiteSpace(Profile.RemotePath) ? "" : " · " + Profile.RemotePath);
             bool http = Profile.Protocol == RemoteProtocol.WebDav
@@ -50,6 +52,7 @@ public sealed partial class ConnectionItemViewModel : LocalizedViewModel, IDispo
         RemoteProtocol.LanMirror => "LanMirror",
         RemoteProtocol.Dropbox => "Dropbox",
         RemoteProtocol.OneDrive => "OneDrive",
+        RemoteProtocol.Rclone => "rclone",
         RemoteProtocol.WebDav => Profile.UseHttps ? "WebDAV (HTTPS)" : "WebDAV",
         _ => Profile.Protocol.ToString().ToUpperInvariant(),
     };

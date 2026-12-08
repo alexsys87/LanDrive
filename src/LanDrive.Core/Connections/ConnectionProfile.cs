@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace LanDrive.Core.Connections;
 
-public enum RemoteProtocol { Sftp, Scp, Ftp, WebDav, LanMirror, Dropbox, OneDrive }
+public enum RemoteProtocol { Sftp, Scp, Ftp, WebDav, LanMirror, Dropbox, OneDrive, Rclone }
 
 public enum FtpSecurity { None, Explicit, Implicit }
 
@@ -57,6 +57,10 @@ public sealed class ConnectionProfile
     /// <summary>Signed-in account shown in the program (e-mail or name).</summary>
     public string? CloudAccount { get; set; }
 
+    // rclone
+    /// <summary>Remote of the rclone configuration ("gdrive"), or an on-the-fly remote such as ":local:".</summary>
+    public string RcloneRemote { get; set; } = "";
+
     // Drive
     public bool MountDrive { get; set; } = true;
     /// <summary>Drive letter such as "Z"; empty — first free letter.</summary>
@@ -75,17 +79,19 @@ public sealed class ConnectionProfile
     public int EffectivePort => Port > 0 ? Port : DefaultPort(Protocol, FtpSecurity, UseHttps, LanMirrorTransport);
 
     [JsonIgnore]
-    public string DisplayName => !string.IsNullOrWhiteSpace(Name) ? Name : IsCloud ? Protocol.ToString() : Host;
+    public string DisplayName => !string.IsNullOrWhiteSpace(Name) ? Name : IsCloud ? Protocol.ToString()
+        : Protocol == RemoteProtocol.Rclone ? RcloneRemote : Host;
 
     [JsonIgnore]
     public bool IsCloud => Protocol is RemoteProtocol.Dropbox or RemoteProtocol.OneDrive;
 
-    /// <summary>Host checked for reachability before connecting (the API host for clouds).</summary>
+    /// <summary>Host checked for reachability before connecting (the API host for clouds; null — no check, e.g. rclone).</summary>
     [JsonIgnore]
-    public string ProbeHost => Protocol switch
+    public string? ProbeHost => Protocol switch
     {
         RemoteProtocol.Dropbox => Protocols.Cloud.DropboxFileSystem.ApiHost,
         RemoteProtocol.OneDrive => Protocols.Cloud.OneDriveFileSystem.ApiHost,
+        RemoteProtocol.Rclone => null,
         _ => Host,
     };
 

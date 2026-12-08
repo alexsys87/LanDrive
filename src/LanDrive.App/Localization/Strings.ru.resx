@@ -300,4 +300,37 @@
   <data name="Settings_KeyNotSet" xml:space="preserve"><value>не задан</value></data>
   <data name="Settings_KeyBuiltIn" xml:space="preserve"><value>встроенный ключ</value></data>
   <data name="Settings_CloudHelp" xml:space="preserve"><value>Ключ отсюда заменяет встроенный в программу. Подключения, где вход уже выполнен, продолжают работать с тем ключом, с которым входили.</value></data>
+  <data name="Protocol_Rclone" xml:space="preserve"><value>rclone (Google Drive, S3, Mega, …)</value></data>
+  <data name="Rclone_Title" xml:space="preserve"><value>rclone</value></data>
+  <data name="Rclone_NotInstalled" xml:space="preserve"><value>rclone не установлен</value></data>
+  <data name="Rclone_Installed" xml:space="preserve"><value>rclone {0} ({1})</value></data>
+  <data name="Rclone_Managed" xml:space="preserve"><value>скачан LanDrive</value></data>
+  <data name="Rclone_NewVersion" xml:space="preserve"><value>доступна версия {0}</value></data>
+  <data name="Rclone_Download" xml:space="preserve"><value>Скачать rclone</value></data>
+  <data name="Rclone_UpdateTo" xml:space="preserve"><value>Обновить до {0}</value></data>
+  <data name="Rclone_Check" xml:space="preserve"><value>Проверить обновления</value></data>
+  <data name="Rclone_Checking" xml:space="preserve"><value>Запрос последней версии на rclone.org…</value></data>
+  <data name="Rclone_Downloading" xml:space="preserve"><value>Загрузка rclone {0}…</value></data>
+  <data name="Rclone_DownloadingProgress" xml:space="preserve"><value>Загрузка rclone {0}: {1}%</value></data>
+  <data name="Rclone_Working" xml:space="preserve"><value>Выполняется…</value></data>
+  <data name="Rclone_InstalledLog" xml:space="preserve"><value>rclone {0} скачан и проверен (SHA-256)</value></data>
+  <data name="Rclone_InstallFailed" xml:space="preserve"><value>Не удалось скачать rclone: {0}</value></data>
+  <data name="Rclone_CheckFailed" xml:space="preserve"><value>Не удалось проверить новую версию rclone: {0}</value></data>
+  <data name="Rclone_Configure" xml:space="preserve"><value>Настроить облака (rclone config)</value></data>
+  <data name="Rclone_AutoUpdate" xml:space="preserve"><value>Обновлять rclone автоматически</value></data>
+  <data name="Rclone_AutoUpdateDescription" xml:space="preserve"><value>Не чаще раза в сутки; новая версия используется со следующего подключения. Обновляется только копия, скачанная LanDrive.</value></data>
+  <data name="Rclone_ConfigFile" xml:space="preserve"><value>Файл настроек rclone</value></data>
+  <data name="Rclone_ConfigFileDescription" xml:space="preserve"><value>Пусто — общий файл rclone (%APPDATA%\rclone\rclone.conf), тот же, что у командной строки rclone и Rclone UI.</value></data>
+  <data name="Rclone_Path" xml:space="preserve"><value>Программа rclone</value></data>
+  <data name="Rclone_PathDescription" xml:space="preserve"><value>Пусто — копия, скачанная LanDrive, или rclone.exe из PATH.</value></data>
+  <data name="Rclone_Default" xml:space="preserve"><value>по умолчанию</value></data>
+  <data name="Editor_RcloneRemote" xml:space="preserve"><value>Облако (remote) rclone</value></data>
+  <data name="Editor_RcloneRefresh" xml:space="preserve"><value>Обновить список</value></data>
+  <data name="Editor_RcloneRemotes" xml:space="preserve"><value>Облаков в настройках rclone: {0}</value></data>
+  <data name="Editor_RcloneNoRemotes" xml:space="preserve"><value>В настройках rclone ещё нет облаков: нажмите «Настроить облака» и добавьте (n → имя → тип, например drive).</value></data>
+  <data name="Editor_RcloneListFailed" xml:space="preserve"><value>Не удалось получить список облаков: {0}</value></data>
+  <data name="Editor_RcloneMissing" xml:space="preserve"><value>rclone не установлен. LanDrive может скачать его с rclone.org (с проверкой SHA-256).</value></data>
+  <data name="Editor_RcloneHint" xml:space="preserve"><value>Любой из 70+ видов хранилищ rclone: Google Drive, S3, Mega, pCloud, Box, Яндекс.Диск, B2 и другие. LanDrive запускает rclone serve webdav для облака только на этом компьютере.</value></data>
+  <data name="Editor_RcloneRemoteRequired" xml:space="preserve"><value>Выберите облако rclone.</value></data>
+  <data name="Editor_RemotePathRcloneHint" xml:space="preserve"><value>Папка в облаке, которая будет корнем диска; пусто — всё облако.</value></data>
 </root>

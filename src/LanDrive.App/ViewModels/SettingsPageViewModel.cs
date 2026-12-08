@@ -23,7 +23,7 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
     private LocalizedOption<LanguageMode> _selectedLanguage;
 
     public SettingsPageViewModel(SettingsService settings, AppearanceService appearance, DialogService dialogs, UpdateService updates,
-        ConnectionsPageViewModel connections, LogService log)
+        ConnectionsPageViewModel connections, LogService log, RcloneService rclone)
     {
         _settings = settings;
         _appearance = appearance;
@@ -32,6 +32,7 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
         _log = log;
         Updates = updates;
         Connections = connections;
+        Rclone = rclone;
         connections.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ConnectionsPageViewModel.WinFspInstalled)) OnPropertyChanged(nameof(WinFspText));
@@ -213,4 +214,37 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
 
     [RelayCommand]
     private void OpenEntraConsole() => SystemIntegration.OpenUrl("https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade/quickStartType~/null/sourceType/Microsoft_AAD_IAM");
+
+    public RcloneService Rclone { get; }
+
+    public bool RcloneAutoUpdate { get => S.RcloneAutoUpdate; set { S.RcloneAutoUpdate = value; Save(); } }
+    public string RcloneConfigFile { get => S.RcloneConfigFile; set { S.RcloneConfigFile = (value ?? "").Trim().Trim('"'); Save(); } }
+
+    public string RclonePath
+    {
+        get => S.RclonePath;
+        set
+        {
+            S.RclonePath = (value ?? "").Trim().Trim('"');
+            Save();
+            _ = Rclone.RefreshAsync();
+        }
+    }
+
+    /// <summary>Download (first time), update to the newer version, or check for one.</summary>
+    [RelayCommand]
+    private async Task RcloneActionAsync()
+    {
+        if (Rclone.CanUpdate) await Rclone.InstallOrUpdateAsync();
+        else await Rclone.CheckAsync();
+    }
+
+    [RelayCommand]
+    private void RcloneConfig() => Rclone.OpenConfig();
+
+    [RelayCommand]
+    private void RcloneCancel() => Rclone.Cancel();
+
+    [RelayCommand]
+    private void OpenRcloneSite() => SystemIntegration.OpenUrl("https://rclone.org/");
 }

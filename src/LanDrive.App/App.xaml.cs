@@ -96,6 +96,7 @@ public partial class App : Application
             : Loc.Get("WinFsp_NotInstalled"));
         manager.StartAutoConnect();
         _ = _services.GetRequiredService<UpdateService>().CheckOnStartupAsync();
+        _ = _services.GetRequiredService<RcloneService>().CheckOnStartupAsync();
     }
 
     /// <summary>Exit from the tray menu: unmount drives, then quit.</summary>
@@ -140,6 +141,7 @@ public partial class App : Application
         services.AddSingleton<Navigator>();
         services.AddSingleton<WindowService>();
         services.AddSingleton<CloudApps>();
+        services.AddSingleton<RcloneService>();
 
         services.AddSingleton<ConnectionsPageViewModel>();
         services.AddSingleton<BrowserPageViewModel>();

@@ -225,6 +225,58 @@
             </ui:CardControl>
             <TextBlock Margin="0,0,0,20" Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_CloudHelp}" />
 
+            <TextBlock Style="{StaticResource SectionTitle}" Text="rclone" />
+            <ui:Card Margin="0,0,0,4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Grid.Column="0" Margin="0,2,16,0" VerticalAlignment="Top" FontSize="24" Symbol="CloudSync24" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{loc:Tr Rclone_Title}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding Rclone.StatusText}" />
+                        <ProgressBar Margin="0,8,0,0" Maximum="100" Value="{Binding Rclone.Progress}"
+                                     Visibility="{Binding Rclone.IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                        <WrapPanel Margin="0,8,0,0">
+                            <ui:Button Margin="0,0,8,4" Appearance="Primary" Command="{Binding RcloneActionCommand}" Content="{Binding Rclone.ActionText}"
+                                       Icon="{ui:SymbolIcon ArrowDownload24}" />
+                            <ui:Button Margin="0,0,8,4" Command="{Binding RcloneConfigCommand}" Content="{loc:Tr Rclone_Configure}" Icon="{ui:SymbolIcon WindowConsole20}" />
+                            <ui:Button Margin="0,0,8,4" Command="{Binding RcloneCancelCommand}" Content="{loc:Tr Cancel}"
+                                       Visibility="{Binding Rclone.IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:Button Margin="0,0,8,4" Command="{Binding OpenRcloneSiteCommand}" Content="rclone.org" Icon="{ui:SymbolIcon Open24}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </ui:Card>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon ArrowSyncCircle24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Rclone_AutoUpdate}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Rclone_AutoUpdateDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding RcloneAutoUpdate}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon DocumentSettings20}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Rclone_ConfigFile}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Rclone_ConfigFileDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:TextBox Width="260" PlaceholderText="{loc:Tr Rclone_Default}" Text="{Binding RcloneConfigFile, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon Folder24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Rclone_Path}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Rclone_PathDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:TextBox Width="260" PlaceholderText="{loc:Tr Rclone_Default}" Text="{Binding RclonePath, UpdateSourceTrigger=LostFocus}" />
+            </ui:CardControl>
+
             <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_LanMirrorSection}" />
             <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon Search24}">
                 <ui:CardControl.Header>

@@ -17,7 +17,8 @@ public sealed class WindowService(IServiceProvider services, SettingsService set
     {
         var manager = (ConnectionManager)services.GetService(typeof(ConnectionManager))!;
         var cloudApps = (CloudApps)services.GetService(typeof(CloudApps))!;
-        var vm = new ConnectionEditorViewModel(profile, isNew, manager, this, cloudApps);
+        var rclone = (RcloneService)services.GetService(typeof(RcloneService))!;
+        var vm = new ConnectionEditorViewModel(profile, isNew, manager, this, cloudApps, rclone);
         var window = new ConnectionEditorWindow(vm) { Owner = Owner };
         return window.ShowDialog() == true ? window.Result : null;
     }

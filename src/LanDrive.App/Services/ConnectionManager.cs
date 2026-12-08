@@ -26,7 +26,7 @@ public sealed class ConnectionManager : IDisposable
     private readonly Dictionary<Guid, string?> _lastMounts = [];
     private bool _disposed;
 
-    public ConnectionManager(SettingsService settings, ISecretProtector secrets, LogService log, WinFspMounter mounter)
+    public ConnectionManager(SettingsService settings, ISecretProtector secrets, LogService log, WinFspMounter mounter, RcloneService rclone)
     {
         _settings = settings;
         _secrets = secrets;
@@ -34,7 +34,7 @@ public sealed class ConnectionManager : IDisposable
         _mounter = mounter;
         _mounter.DriveIconPath = Environment.ProcessPath;
         _mounter.OperationFailed += (_, ex) => _log.Warning("Drive", ex.Message);
-        _factory = new RemoteFileSystemFactory(secrets, OnRefreshTokenChanged);
+        _factory = new RemoteFileSystemFactory(secrets, OnRefreshTokenChanged, () => rclone.Settings);
         foreach (var profile in settings.Settings.Connections) _supervisors.Add(CreateSupervisor(profile));
         NetworkChange.NetworkAddressChanged += OnNetworkChanged;
         NetworkChange.NetworkAvailabilityChanged += OnNetworkChanged;

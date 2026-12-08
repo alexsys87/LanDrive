@@ -1,6 +1,7 @@
 using LanDrive.Core.Connections;
 using LanDrive.Core.Protocols;
 using LanDrive.Core.Protocols.Cloud;
+using LanDrive.Core.Protocols.Rclone;
 using LanDrive.Core.Protocols.LanMirror;
 using LanDrive.Core.Protocols.WebDav;
 using LanDrive.Core.Remote;
@@ -10,7 +11,9 @@ namespace LanDrive.Protocols;
 /// <summary>Creates the file system for a profile: SFTP, SCP, FTP/FTPS, WebDAV, LanMirror (any of its transports), Dropbox, OneDrive.</summary>
 /// <param name="secrets">Decrypts passwords and tokens.</param>
 /// <param name="refreshTokenChanged">Called with the profile and the new (protected) refresh token when a cloud rotates it.</param>
-public sealed class RemoteFileSystemFactory(ISecretProtector secrets, Action<ConnectionProfile, string>? refreshTokenChanged = null) : IRemoteFileSystemFactory
+/// <param name="rclone">Which rclone and configuration file to use for rclone connections.</param>
+public sealed class RemoteFileSystemFactory(ISecretProtector secrets, Action<ConnectionProfile, string>? refreshTokenChanged = null,
+    Func<RcloneSettings>? rclone = null) : IRemoteFileSystemFactory
 {
     public IRemoteFileSystem Create(ConnectionProfile profile, ConnectionOptions options)
     {
@@ -24,6 +27,7 @@ public sealed class RemoteFileSystemFactory(ISecretProtector secrets, Action<Con
             RemoteProtocol.WebDav => CreateWebDav(profile, password, options, "WebDAV"),
             RemoteProtocol.LanMirror => CreateLanMirror(profile, password, passphrase, options),
             RemoteProtocol.Dropbox => CreateCloud(profile, options, OAuthProvider.Dropbox, (session, http) => new DropboxFileSystem(session, http, profile.RemotePath)),
+            RemoteProtocol.Rclone => CreateRclone(profile, options),
             RemoteProtocol.OneDrive => CreateCloud(profile, options, OAuthProvider.OneDrive, (session, http) => new OneDriveFileSystem(session, http, profile.RemotePath)),
             _ => throw new RemoteException(RemoteError.NotSupported, $"Unknown protocol {profile.Protocol}"),
         };
@@ -72,6 +76,17 @@ public sealed class RemoteFileSystemFactory(ISecretProtector secrets, Action<Con
         if (refreshTokenChanged is not null)
             session.RefreshTokenChanged += (_, token) => refreshTokenChanged(profile, secrets.Protect(token));
         return create(session, http);
+    }
+
+    private RcloneFileSystem CreateRclone(ConnectionProfile profile, ConnectionOptions options)
+    {
+        var settings = rclone?.Invoke() ?? new RcloneSettings(RcloneTool.Find(null, null), null);
+        if (string.IsNullOrEmpty(settings.Executable))
+            throw new RemoteException(RemoteError.NotFound, "rclone is not installed: download it in Settings → rclone.");
+        if (string.IsNullOrWhiteSpace(profile.RcloneRemote))
+            throw new RemoteException(RemoteError.NotFound, "Choose an rclone remote in the connection settings.");
+        return new RcloneFileSystem(new RcloneOptions(settings.Executable, settings.ConfigFile, profile.RcloneRemote, profile.RemotePath,
+            profile.ReadOnly, options.OperationTimeout, TimeSpan.FromSeconds(30)));
     }
 
     private string? Unprotect(string? value)

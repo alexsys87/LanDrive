@@ -10,7 +10,8 @@ namespace LanDrive.App.Services;
 /// <summary>
 /// "--mount-test &lt;server&gt;": mounts a server through WinFsp without UI and exercises the drive with ordinary
 /// file APIs (create, write, random read, append, rename, list, delete), then unmounts. Used by CI with
-/// WsgiDAV and pyftpdlib. Server: "webdav:http://host:port/" or "ftp:host:port:user:password" (also "sftp:").
+/// WsgiDAV and pyftpdlib. Server: "webdav:http://host:port/", "ftp:host:port:user:password" (also "sftp:") or
+/// "rclone:remote|path" (rclone is downloaded from rclone.org first if LanDrive has no copy yet).
 /// Writes %LOCALAPPDATA%\LanDrive\mount-test.log; the exit code is the result (0 = passed).
 /// </summary>
 public static class MountTest
@@ -24,6 +25,15 @@ public static class MountTest
         int colon = spec.IndexOf(':');
         string kind = spec[..colon].ToLowerInvariant();
         string rest = spec[(colon + 1)..];
+        if (kind == "rclone")
+        {
+            int bar = rest.LastIndexOf('|');
+            return new ConnectionProfile
+            {
+                Name = "Mount test", Protocol = RemoteProtocol.Rclone,
+                RcloneRemote = bar < 0 ? rest : rest[..bar], RemotePath = bar < 0 ? "" : rest[(bar + 1)..],
+            };
+        }
         if (kind == "webdav")
         {
             var uri = new Uri(rest);
@@ -52,7 +62,18 @@ public static class MountTest
             var profile = Parse(spec);
             var mounter = new WinFspMounter();
             mounter.OperationFailed += (_, ex) => Step("drive error: " + ex.Message);
-            supervisor = new ConnectionSupervisor(profile, new RemoteFileSystemFactory(new PlainSecretProtector()), new TcpReachability(), mounter,
+            LanDrive.Core.Protocols.Rclone.RcloneSettings? rclone = null;
+            if (profile.Protocol == RemoteProtocol.Rclone)
+            {
+                using var http = new System.Net.Http.HttpClient();
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("LanDrive");
+                var installer = new LanDrive.Core.Protocols.Rclone.RcloneInstaller(http, RcloneService.InstallFolder);
+                string exe = installer.CurrentExe ?? await installer.InstallAsync(await installer.GetLatestVersionAsync(CancellationToken.None), null, CancellationToken.None);
+                Step($"rclone {await LanDrive.Core.Protocols.Rclone.RcloneTool.GetVersionAsync(exe, CancellationToken.None)} at {exe}");
+                rclone = new LanDrive.Core.Protocols.Rclone.RcloneSettings(exe, null);
+            }
+            supervisor = new ConnectionSupervisor(profile, new RemoteFileSystemFactory(new PlainSecretProtector(), rclone: rclone is null ? null : () => rclone),
+                new TcpReachability(), mounter,
                 () => new ConnectionOptions(), s => new DriveVolume(s, new DriveVolumeOptions
                 {
                     CacheDirectory = Path.Combine(temp, "cache"),

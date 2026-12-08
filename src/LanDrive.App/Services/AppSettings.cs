@@ -72,6 +72,15 @@ public sealed class AppSettings
     public string DropboxAppKey { get; set; } = "";
     public string OneDriveClientId { get; set; } = "";
 
+    // rclone
+    /// <summary>rclone to use instead of the downloaded one ("" — downloaded copy, else rclone on PATH).</summary>
+    public string RclonePath { get; set; } = "";
+    /// <summary>rclone configuration file ("" — rclone's default, shared with the rclone command line and Rclone UI).</summary>
+    public string RcloneConfigFile { get; set; } = "";
+    /// <summary>Download new rclone versions automatically (only the copy LanDrive manages).</summary>
+    public bool RcloneAutoUpdate { get; set; } = true;
+    public DateTimeOffset? RcloneLastCheck { get; set; }
+
     // LanMirror
     /// <summary>HTTP ports searched for LanMirror servers, comma-separated.</summary>
     public string LanMirrorPorts { get; set; } = "8080";

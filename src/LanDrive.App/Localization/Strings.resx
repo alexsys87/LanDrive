@@ -300,4 +300,37 @@ Trust it only if it matches the server's real fingerprint. If the fingerprint ch
   <data name="Settings_KeyNotSet" xml:space="preserve"><value>not set</value></data>
   <data name="Settings_KeyBuiltIn" xml:space="preserve"><value>built-in key</value></data>
   <data name="Settings_CloudHelp" xml:space="preserve"><value>A key entered here replaces the one built into the program. Connections that are signed in keep the key they were signed in with.</value></data>
+  <data name="Protocol_Rclone" xml:space="preserve"><value>rclone (Google Drive, S3, Mega, …)</value></data>
+  <data name="Rclone_Title" xml:space="preserve"><value>rclone</value></data>
+  <data name="Rclone_NotInstalled" xml:space="preserve"><value>rclone is not installed</value></data>
+  <data name="Rclone_Installed" xml:space="preserve"><value>rclone {0} ({1})</value></data>
+  <data name="Rclone_Managed" xml:space="preserve"><value>downloaded by LanDrive</value></data>
+  <data name="Rclone_NewVersion" xml:space="preserve"><value>version {0} is available</value></data>
+  <data name="Rclone_Download" xml:space="preserve"><value>Download rclone</value></data>
+  <data name="Rclone_UpdateTo" xml:space="preserve"><value>Update to {0}</value></data>
+  <data name="Rclone_Check" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="Rclone_Checking" xml:space="preserve"><value>Asking rclone.org for the latest version…</value></data>
+  <data name="Rclone_Downloading" xml:space="preserve"><value>Downloading rclone {0}…</value></data>
+  <data name="Rclone_DownloadingProgress" xml:space="preserve"><value>Downloading rclone {0}: {1}%</value></data>
+  <data name="Rclone_Working" xml:space="preserve"><value>Working…</value></data>
+  <data name="Rclone_InstalledLog" xml:space="preserve"><value>rclone {0} downloaded and checked (SHA-256)</value></data>
+  <data name="Rclone_InstallFailed" xml:space="preserve"><value>Could not download rclone: {0}</value></data>
+  <data name="Rclone_CheckFailed" xml:space="preserve"><value>Could not check for a new rclone: {0}</value></data>
+  <data name="Rclone_Configure" xml:space="preserve"><value>Configure remotes (rclone config)</value></data>
+  <data name="Rclone_AutoUpdate" xml:space="preserve"><value>Update rclone automatically</value></data>
+  <data name="Rclone_AutoUpdateDescription" xml:space="preserve"><value>At most once a day; the new version is used from the next connection. Only the copy LanDrive downloaded is updated.</value></data>
+  <data name="Rclone_ConfigFile" xml:space="preserve"><value>rclone configuration file</value></data>
+  <data name="Rclone_ConfigFileDescription" xml:space="preserve"><value>Empty — rclone's own (%APPDATA%\rclone\rclone.conf), shared with the rclone command line and Rclone UI.</value></data>
+  <data name="Rclone_Path" xml:space="preserve"><value>rclone program</value></data>
+  <data name="Rclone_PathDescription" xml:space="preserve"><value>Empty — the copy LanDrive downloads, or rclone.exe found on PATH.</value></data>
+  <data name="Rclone_Default" xml:space="preserve"><value>default</value></data>
+  <data name="Editor_RcloneRemote" xml:space="preserve"><value>rclone remote</value></data>
+  <data name="Editor_RcloneRefresh" xml:space="preserve"><value>Refresh the list</value></data>
+  <data name="Editor_RcloneRemotes" xml:space="preserve"><value>Remotes in the configuration: {0}</value></data>
+  <data name="Editor_RcloneNoRemotes" xml:space="preserve"><value>The rclone configuration has no remotes yet: press "Configure remotes" and add one (n → name → type, e.g. drive).</value></data>
+  <data name="Editor_RcloneListFailed" xml:space="preserve"><value>Could not list the remotes: {0}</value></data>
+  <data name="Editor_RcloneMissing" xml:space="preserve"><value>rclone is not installed. LanDrive can download it from rclone.org (checked by SHA-256).</value></data>
+  <data name="Editor_RcloneHint" xml:space="preserve"><value>Any of the 70+ rclone backends: Google Drive, S3, Mega, pCloud, Box, Yandex Disk, B2 and others. LanDrive starts rclone serve webdav for the remote on this computer only.</value></data>
+  <data name="Editor_RcloneRemoteRequired" xml:space="preserve"><value>Choose an rclone remote.</value></data>
+  <data name="Editor_RemotePathRcloneHint" xml:space="preserve"><value>Folder in the remote shown as the root of the drive; empty — the whole remote.</value></data>
 </root>

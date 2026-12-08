@@ -22,6 +22,7 @@ jobs:
       # Optional live cloud tests: "<app key or client ID>:<refresh token>" in repository secrets.
       LANDRIVE_TEST_DROPBOX: ${{ secrets.LANDRIVE_TEST_DROPBOX }}
       LANDRIVE_TEST_ONEDRIVE: ${{ secrets.LANDRIVE_TEST_ONEDRIVE }}
+      LANDRIVE_TEST_RCLONE: /usr/bin/rclone
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -29,6 +30,8 @@ jobs:
           dotnet-version: |
             8.0.x
             10.0.x
+      - name: Install rclone
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash && rclone version
       - name: Start test servers
         run: ./tests/servers/start-linux.sh >> "$GITHUB_ENV"
       - name: Test core and protocols
@@ -162,7 +165,8 @@ jobs:
         timeout-minutes: 20
         run: |
           python -m pip install --quiet wsgidav cheroot pyftpdlib
-          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/dav", "$env:RUNNER_TEMP/ftp" | Out-Null
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/dav", "$env:RUNNER_TEMP/ftp", "$env:RUNNER_TEMP/rclone-local" | Out-Null
+          $rcloneTarget = "$env:RUNNER_TEMP/rclone-local".Replace('\', '/')
           Start-Process -FilePath python -ArgumentList @('-m', 'wsgidav.server.server_cli', '--host', '127.0.0.1', '--port', '8081', '--root', "$env:RUNNER_TEMP/dav", '--auth', 'anonymous') -RedirectStandardOutput "$env:RUNNER_TEMP/dav.log" -RedirectStandardError "$env:RUNNER_TEMP/dav.err"
           Start-Process -FilePath python -ArgumentList @('tests/servers/ftpd.py', "$env:RUNNER_TEMP/ftp", '2121', 'plain') -RedirectStandardOutput "$env:RUNNER_TEMP/ftp.log" -RedirectStandardError "$env:RUNNER_TEMP/ftp.err"
           foreach ($port in 8081, 2121) {
@@ -177,7 +181,7 @@ jobs:
           }
           "Test servers are up"
 
-          ./installer/Test-Bundle.ps1 -SetupPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64-setup.exe" -DotNetMajor ${{ matrix.dotnet }} -MountTests @('webdav:http://127.0.0.1:8081/', 'ftp:127.0.0.1:2121:ftpuser:ftppass') -LogDirectory artifacts/bundle-logs
+          ./installer/Test-Bundle.ps1 -SetupPath "artifacts/LanDrive-net${{ matrix.dotnet }}-win-x64-setup.exe" -DotNetMajor ${{ matrix.dotnet }} -MountTests @('webdav:http://127.0.0.1:8081/', 'ftp:127.0.0.1:2121:ftpuser:ftppass', "rclone::local:|$rcloneTarget") -LogDirectory artifacts/bundle-logs
 
       - name: Upload setup logs
         if: always()

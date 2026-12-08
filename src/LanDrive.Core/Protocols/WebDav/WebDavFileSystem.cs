@@ -97,6 +97,9 @@ public sealed class WebDavFileSystem : HttpRemote
     public override async Task CreateDirectoryAsync(string path, CancellationToken cancellationToken)
     {
         EnsureWritable(path);
+        // Some servers (rclone serve webdav) answer 201 to MKCOL of an existing folder instead of 405.
+        if (await GetItemAsync(path, cancellationToken).ConfigureAwait(false) is not null)
+            throw new RemoteException(RemoteError.AlreadyExists, $"Already exists: {path}");
         using var cts = Timeout(cancellationToken);
         try
         {

@@ -22,6 +22,7 @@ jobs:
   build:
     name: Release .NET ${{ matrix.dotnet }} / Windows x64
     runs-on: windows-latest
+    timeout-minutes: 60
     strategy:
       matrix:
         dotnet: ['8', '10']

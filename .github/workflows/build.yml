@@ -39,6 +39,7 @@ jobs:
   build:
     name: WPF .NET ${{ matrix.dotnet }} / Windows x64 / MSI
     runs-on: windows-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

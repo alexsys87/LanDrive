@@ -60,9 +60,20 @@ function Get-ExtensionPath([string]$Id, [string]$Version) {
         if (Test-Path $folder) {
             $dll = Get-ChildItem -LiteralPath $folder -Recurse -Filter "$Id.dll" | Sort-Object FullName -Descending | Select-Object -First 1
             if ($dll) { return $dll.FullName }
+            Get-ChildItem -LiteralPath $folder -Recurse | Select-Object -ExpandProperty FullName | Out-Host
         }
     }
-    throw "The WiX extension $Id/$Version was not found in $($roots -join ', ')"
+    # Fallback: take the DLL straight from the NuGet package.
+    $package = Join-Path ([IO.Path]::GetTempPath()) "$Id.$Version"
+    if (-not (Test-Path $package)) {
+        $nupkg = "$package.zip"
+        Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/$Id/$Version" -OutFile $nupkg
+        Expand-Archive -LiteralPath $nupkg -DestinationPath $package -Force
+    }
+    $dll = Get-ChildItem -LiteralPath $package -Recurse -Filter "$Id.dll" | Sort-Object FullName -Descending | Select-Object -First 1
+    if ($dll) { return $dll.FullName }
+    Get-ChildItem -LiteralPath $package -Recurse | Select-Object -ExpandProperty FullName | Out-Host
+    throw "The WiX extension $Id/$Version was not found"
 }
 $bal = Get-ExtensionPath 'WixToolset.Bal.wixext' '5.0.2'
 $util = Get-ExtensionPath 'WixToolset.Util.wixext' '5.0.2'

@@ -20,7 +20,14 @@ public sealed class WinFspMounter : IDriveMounter
     public IMountedDrive Mount(DriveVolume volume, MountRequest request)
     {
         if (!IsAvailable) throw new InvalidOperationException("WinFsp is not installed.");
-        return MountCore(volume, request);
+        try
+        {
+            return MountCore(volume, request);
+        }
+        catch (TypeInitializationException ex)
+        {
+            throw new InvalidOperationException("WinFsp could not be loaded: " + (ex.InnerException?.Message ?? ex.Message), ex);
+        }
     }
 
     // Separate method: WinFsp types are touched (and winfsp-x64.dll loaded) only when WinFsp exists.

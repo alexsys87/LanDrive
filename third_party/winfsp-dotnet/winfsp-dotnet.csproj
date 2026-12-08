@@ -11,6 +11,8 @@
     <RootNamespace>Fsp</RootNamespace>
     <!-- The binding derives the registry key and DLL name (winfsp-x64.dll) from its assembly's Product. -->
     <Product>WinFsp</Product>
+    <!-- API version of the binding: the driver DLL must have the same major and at least this minor version. -->
+    <Version>2.0.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>

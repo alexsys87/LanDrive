@@ -1542,14 +1542,14 @@ namespace Fsp.Interop
         }
         private static void CheckVersion()
         {
-            FileVersionInfo Info;
+            /* LanDrive: the assembly version instead of the file of Assembly.Location, which is empty in a single-file exe. */
+            System.Version Info = typeof(Api).Assembly.GetName().Version;
             UInt32 Version = 0, VersionMajor, VersionMinor;
-            Info = FileVersionInfo.GetVersionInfo(Assembly.GetExecutingAssembly().Location);
             FspVersion(out Version); VersionMajor = Version >> 16; VersionMinor = Version & 0xFFFF;
-            if (Info.FileMajorPart != VersionMajor || Info.FileMinorPart > VersionMinor)
+            if (Info.Major != VersionMajor || Info.Minor > VersionMinor)
                 throw new TypeLoadException(String.Format(
                     "incorrect dll version (need {0}.{1}, have {2}.{3})",
-                    Info.FileMajorPart, Info.FileMinorPart, VersionMajor, VersionMinor));
+                    Info.Major, Info.Minor, VersionMajor, VersionMinor));
         }
         static Api()
         {

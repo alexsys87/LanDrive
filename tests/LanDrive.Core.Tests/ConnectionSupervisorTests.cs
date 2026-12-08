@@ -37,7 +37,7 @@ public class ConnectionSupervisorTests
         var (s, factory, _, mounter, dir) = Create();
         using var _ = dir;
         s.Start();
-        await Wait.UntilAsync(() => s.State == ConnectionState.Connected);
+        await Wait.UntilAsync(() => s.State == ConnectionState.Connected && s.MountPoint is not null);
         Assert.Equal(1, mounter.Mounts);
         Assert.Equal("Z:", s.MountPoint);
         Assert.True(s.IsOnline);
@@ -74,11 +74,12 @@ public class ConnectionSupervisorTests
         var online = new List<bool>();
         s.OnlineChanged += (_, v) => { lock (online) online.Add(v); };
         s.Start();
-        await Wait.UntilAsync(() => s.State == ConnectionState.Connected);
+        await Wait.UntilAsync(() => s.State == ConnectionState.Connected && s.MountPoint is not null);
         factory.Created[0].Broken = true;
         var ex = await Assert.ThrowsAsync<RemoteException>(() => s.ExecuteAsync((fs, ct) => fs.ListAsync("/", ct)));
         Assert.True(ex.IsConnectionProblem);
         await Wait.UntilAsync(() => factory.Created.Count >= 2 && s.State == ConnectionState.Connected);
+        await Wait.UntilAsync(() => { lock (online) return online.Count >= 3; });
         Assert.Equal(1, mounter.Mounts);
         Assert.Equal(0, mounter.Unmounts);
         Assert.True(factory.Created[0].Disposed);
@@ -99,8 +100,7 @@ public class ConnectionSupervisorTests
         Assert.Equal(1, mounter.Unmounts);
         Assert.Null(s.MountPoint);
         reach.Reachable = true;
-        await Wait.UntilAsync(() => s.State == ConnectionState.Connected);
-        Assert.Equal(2, mounter.Mounts);
+        await Wait.UntilAsync(() => s.State == ConnectionState.Connected && mounter.Mounts == 2);
         await s.StopAsync();
     }
 
@@ -140,8 +140,7 @@ public class ConnectionSupervisorTests
         using var _ = dir;
         mounter.IsAvailable = false;
         s.Start();
-        await Wait.UntilAsync(() => s.State == ConnectionState.Connected);
-        Assert.NotNull(s.MountError);
+        await Wait.UntilAsync(() => s.State == ConnectionState.Connected && s.MountError is not null);
         Assert.Null(s.MountPoint);
         await s.StopAsync();
     }

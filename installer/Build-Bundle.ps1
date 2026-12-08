@@ -50,13 +50,24 @@ $wxs = @"
 "@
 Set-Content -LiteralPath $wxsPath -Value $wxs -Encoding utf8
 
-# Bundle extensions in the local extension cache (.wix in the current folder), next to any global ones.
-foreach ($extension in 'WixToolset.Bal.wixext/5.0.2', 'WixToolset.Util.wixext/5.0.2') {
-    & $WixPath extension add $extension
-    if ($LASTEXITCODE -ne 0) { throw "wix extension add $extension failed with exit code $LASTEXITCODE" }
+# Bundle extensions: added to the local cache (.wix in the current folder) and passed by the full path of their DLL,
+# because "wix extension list" may report the Bal package as "damaged" and then not resolve it by name.
+function Get-ExtensionPath([string]$Id, [string]$Version) {
+    & $WixPath extension add "$Id/$Version" | Out-Host
+    $roots = @((Join-Path (Get-Location) '.wix/extensions'), (Join-Path $HOME '.wix/extensions'))
+    foreach ($root in $roots) {
+        $folder = Join-Path $root "$Id/$Version"
+        if (Test-Path $folder) {
+            $dll = Get-ChildItem -LiteralPath $folder -Recurse -Filter "$Id.dll" | Sort-Object FullName -Descending | Select-Object -First 1
+            if ($dll) { return $dll.FullName }
+        }
+    }
+    throw "The WiX extension $Id/$Version was not found in $($roots -join ', ')"
 }
-& $WixPath extension list
+$bal = Get-ExtensionPath 'WixToolset.Bal.wixext' '5.0.2'
+$util = Get-ExtensionPath 'WixToolset.Util.wixext' '5.0.2'
+"Extensions: $bal; $util"
 
-& $WixPath build -arch x64 -ext WixToolset.Bal.wixext -ext WixToolset.Util.wixext -o $output $wxsPath
+& $WixPath build -arch x64 -ext $bal -ext $util -o $output $wxsPath
 if ($LASTEXITCODE -ne 0) { throw "wix build failed with exit code $LASTEXITCODE" }
 Get-Item -LiteralPath $output | Select-Object Name, Length

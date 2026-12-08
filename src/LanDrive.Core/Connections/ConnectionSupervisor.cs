@@ -214,8 +214,8 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
             _suspect.Consume();
             SetState(ConnectionState.Connected);
             wasOnline = true;
-            OnlineChanged?.Invoke(this, true);
             EnsureMounted(profile);
+            OnlineChanged?.Invoke(this, true); // after mounting: handlers may open the drive
 
             await MonitorAsync(fs, options, ct).ConfigureAwait(false);
             if (ct.IsCancellationRequested) return;

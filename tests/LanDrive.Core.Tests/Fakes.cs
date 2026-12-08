@@ -18,6 +18,8 @@ internal sealed class MemoryFileSystem : IRemoteFileSystem
     public RemoteCapabilities Capabilities { get; }
     public string TransportName => "Memory";
     public bool Broken { get; set; }
+    /// <summary>Uploads fail with this error (the server rejects the file).</summary>
+    public RemoteError? UploadError { get; set; }
     public RemoteError? ConnectError { get; set; }
     public int Connects;
     public int Pings;
@@ -81,6 +83,7 @@ internal sealed class MemoryFileSystem : IRemoteFileSystem
     public async Task UploadAsync(string path, Stream content, DateTime? lastWriteTimeUtc, IProgress<long>? progress, CancellationToken cancellationToken)
     {
         Check();
+        if (UploadError is { } uploadError) throw new RemoteException(uploadError, "upload rejected");
         path = RemotePath.Normalize(path);
         if (!_items.TryGetValue(RemotePath.GetParent(path), out var parent) || parent.Data is not null) throw RemoteException.NotFound(path);
         var ms = new MemoryStream();

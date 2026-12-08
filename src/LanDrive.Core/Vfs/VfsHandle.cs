@@ -35,6 +35,27 @@ public sealed class VfsHandle : IDisposable
 
     internal bool Closed { get; set; }
 
+    /// <summary>Created through the drive with background uploads: exists only locally until it is uploaded.</summary>
+    internal bool IsNew { get; set; }
+
+    /// <summary>Local data to read from instead of the server: a queued upload or the read cache.</summary>
+    internal FileStream? Source { get; set; }
+    internal bool SourceChecked { get; set; }
+
+    /// <summary>Copy into the read cache collected while the file is read from its beginning.</summary>
+    internal ReadCache.Fill? Fill { get; set; }
+    internal int FillStarts { get; set; }
+
+    /// <summary>Forgets the local read source (the content changed).</summary>
+    internal void ResetSource()
+    {
+        Source?.Dispose();
+        Source = null;
+        SourceChecked = false;
+        Fill?.Abort();
+        Fill = null;
+    }
+
     /// <summary>Current length: the local copy's while one exists.</summary>
     public long Length => Local?.Length ?? Item.Length;
 
@@ -44,6 +65,7 @@ public sealed class VfsHandle : IDisposable
     {
         ReadStream?.Dispose();
         ReadStream = null;
+        ResetSource();
         Local?.Dispose();
         Local = null;
         if (LocalPath is not null)

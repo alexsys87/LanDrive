@@ -72,72 +72,23 @@ public static class MountTest
                 Step($"rclone {await LanDrive.Core.Protocols.Rclone.RcloneTool.GetVersionAsync(exe, CancellationToken.None)} at {exe}");
                 rclone = new LanDrive.Core.Protocols.Rclone.RcloneSettings(exe, null);
             }
-            supervisor = new ConnectionSupervisor(profile, new RemoteFileSystemFactory(new PlainSecretProtector(), rclone: rclone is null ? null : () => rclone),
-                new TcpReachability(), mounter,
-                () => new ConnectionOptions(), s => new DriveVolume(s, new DriveVolumeOptions
-                {
-                    CacheDirectory = Path.Combine(temp, "cache"),
-                    FailedUploadsDirectory = Path.Combine(temp, "failed"),
-                    DirectoryCacheTtl = TimeSpan.FromSeconds(2),
-                }));
-            supervisor.Start();
-            var until = DateTime.UtcNow.AddSeconds(60);
-            while (supervisor.MountPoint is null)
+            foreach (bool background in new[] { true, false })
             {
-                if (supervisor.State == ConnectionState.Error || supervisor.MountError is not null || DateTime.UtcNow > until)
-                    throw new InvalidOperationException($"Not mounted: {supervisor.State} {supervisor.LastError} {supervisor.MountError}");
-                await Task.Delay(200);
+                Step(background ? "--- background uploads, read cache" : "--- uploads on close");
+                supervisor = new ConnectionSupervisor(profile, new RemoteFileSystemFactory(new PlainSecretProtector(), rclone: rclone is null ? null : () => rclone),
+                    new TcpReachability(), mounter,
+                    () => new ConnectionOptions(), s => new DriveVolume(s, new DriveVolumeOptions
+                    {
+                        CacheDirectory = Path.Combine(temp, "cache"),
+                        FailedUploadsDirectory = Path.Combine(temp, "failed"),
+                        DirectoryCacheTtl = TimeSpan.FromSeconds(2),
+                        BackgroundUploads = background,
+                        ReadCacheBytes = background ? 64L << 20 : 0,
+                        UploadPollInterval = TimeSpan.FromMilliseconds(200),
+                    }));
+                await RunSuiteAsync(supervisor, Step);
+                supervisor = null;
             }
-            string root = supervisor.MountPoint + "\\";
-            Step($"mounted {root} over {supervisor.Transport}");
-
-            var drive = new DriveInfo(root);
-            Step($"drive: {drive.DriveFormat}, {drive.TotalSize} bytes, label \"{drive.VolumeLabel}\"");
-
-            string dir = Path.Combine(root, "landrive-mount-test-" + Guid.NewGuid().ToString("N")[..6]);
-            Directory.CreateDirectory(dir);
-            Check(Directory.Exists(dir), "folder created");
-
-            var data = RandomNumberGenerator.GetBytes(3 * 1024 * 1024 + 123);
-            string file = Path.Combine(dir, "Данные файла.bin");
-            await File.WriteAllBytesAsync(file, data);
-            Check(new FileInfo(file).Length == data.Length, "length after write");
-            Check((await File.ReadAllBytesAsync(file)).AsSpan().SequenceEqual(data), "content read back");
-            Step("write and read back");
-
-            using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read))
-            {
-                var buffer = new byte[4096];
-                fs.Position = 2_000_000;
-                int n = await fs.ReadAtLeastAsync(buffer, buffer.Length);
-                Check(n == buffer.Length && buffer.AsSpan().SequenceEqual(data.AsSpan(2_000_000, 4096)), "random read");
-            }
-            Step("random read");
-
-            using (var fs = new FileStream(file, FileMode.Append, FileAccess.Write))
-                await fs.WriteAsync("tail"u8.ToArray());
-            var appended = await File.ReadAllBytesAsync(file);
-            Check(appended.Length == data.Length + 4 && appended.AsSpan(data.Length).SequenceEqual("tail"u8), "append");
-            Step("append");
-
-            string renamed = Path.Combine(dir, "renamed.bin");
-            File.Move(file, renamed);
-            Check(!File.Exists(file) && File.Exists(renamed), "rename");
-            File.WriteAllText(Path.Combine(dir, "small.txt"), "hello");
-            var names = Directory.GetFiles(dir).Select(Path.GetFileName).OrderBy(n => n).ToArray();
-            Check(names.SequenceEqual(new[] { "renamed.bin", "small.txt" }), "listing: " + string.Join(", ", names));
-            Check(File.ReadAllText(Path.Combine(dir, "SMALL.TXT")) == "hello", "case-insensitive open");
-            Step("rename, list, case-insensitive names");
-
-            File.Delete(renamed);
-            File.Delete(Path.Combine(dir, "small.txt"));
-            Directory.Delete(dir);
-            Check(!Directory.Exists(dir), "folder deleted");
-            Step("delete");
-
-            await supervisor.StopAsync();
-            Check(!Directory.Exists(root), "unmounted");
-            Step("unmounted");
             Step("PASSED");
             return 0;
         }
@@ -152,6 +103,79 @@ public static class MountTest
             Directory.CreateDirectory(SettingsService.DataFolder);
             await File.WriteAllLinesAsync(LogPath, log);
         }
+    }
+
+    private static async Task RunSuiteAsync(ConnectionSupervisor supervisor, Action<string> step)
+    {
+        supervisor.Start();
+        var until = DateTime.UtcNow.AddSeconds(60);
+        while (supervisor.MountPoint is null)
+        {
+            if (supervisor.State == ConnectionState.Error || supervisor.MountError is not null || DateTime.UtcNow > until)
+                throw new InvalidOperationException($"Not mounted: {supervisor.State} {supervisor.LastError} {supervisor.MountError}");
+            await Task.Delay(200);
+        }
+        string root = supervisor.MountPoint + "\\";
+        step($"mounted {root} over {supervisor.Transport}");
+
+        var drive = new DriveInfo(root);
+        step($"drive: {drive.DriveFormat}, {drive.TotalSize} bytes, label \"{drive.VolumeLabel}\"");
+
+        string dir = Path.Combine(root, "landrive-mount-test-" + Guid.NewGuid().ToString("N")[..6]);
+        Directory.CreateDirectory(dir);
+        Check(Directory.Exists(dir), "folder created");
+
+        var data = RandomNumberGenerator.GetBytes(3 * 1024 * 1024 + 123);
+        string file = Path.Combine(dir, "Данные файла.bin");
+        await File.WriteAllBytesAsync(file, data);
+        Check(new FileInfo(file).Length == data.Length, "length after write");
+        Check((await File.ReadAllBytesAsync(file)).AsSpan().SequenceEqual(data), "content read back");
+        step("write and read back");
+
+        using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read))
+        {
+            var buffer = new byte[4096];
+            fs.Position = 2_000_000;
+            int n = await fs.ReadAtLeastAsync(buffer, buffer.Length);
+            Check(n == buffer.Length && buffer.AsSpan().SequenceEqual(data.AsSpan(2_000_000, 4096)), "random read");
+        }
+        step("random read");
+
+        using (var fs = new FileStream(file, FileMode.Append, FileAccess.Write))
+            await fs.WriteAsync("tail"u8.ToArray());
+        var appended = await File.ReadAllBytesAsync(file);
+        Check(appended.Length == data.Length + 4 && appended.AsSpan(data.Length).SequenceEqual("tail"u8), "append");
+        step("append");
+
+        string renamed = Path.Combine(dir, "renamed.bin");
+        File.Move(file, renamed);
+        Check(!File.Exists(file) && File.Exists(renamed), "rename");
+        File.WriteAllText(Path.Combine(dir, "small.txt"), "hello");
+        var names = Directory.GetFiles(dir).Select(Path.GetFileName).OrderBy(n => n).ToArray();
+        Check(names.SequenceEqual(new[] { "renamed.bin", "small.txt" }), "listing: " + string.Join(", ", names));
+        Check(File.ReadAllText(Path.Combine(dir, "SMALL.TXT")) == "hello", "case-insensitive open");
+        step("rename, list, case-insensitive names");
+
+        // What the drive shows must be on the server (after the background queue has drained).
+        using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60)))
+            await (supervisor.Volume?.WaitForUploadsAsync(cts.Token) ?? Task.CompletedTask);
+        string remoteDir = "/" + Path.GetFileName(dir);
+        var onServer = await supervisor.ExecuteAsync((fs, ct) => fs.GetItemAsync(remoteDir + "/renamed.bin", ct));
+        Check(onServer?.Length == data.Length + 4, $"uploaded to the server: {onServer?.Length}");
+        var tmp = await supervisor.ExecuteAsync((fs, ct) => fs.ListAsync(remoteDir, ct));
+        Check(tmp.Count == 2, "server listing: " + string.Join(", ", tmp.Select(i => i.Name)));
+        if (supervisor.Volume?.Cache is { } cache) step($"read cache: {cache.Count} files, {cache.TotalBytes} bytes");
+        step("server has the files");
+
+        File.Delete(renamed);
+        File.Delete(Path.Combine(dir, "small.txt"));
+        Directory.Delete(dir);
+        Check(!Directory.Exists(dir), "folder deleted");
+        step("delete");
+
+        await supervisor.StopAsync();
+        Check(!Directory.Exists(root), "unmounted");
+        step("unmounted");
     }
 
     private static void Check(bool condition, string what)

@@ -60,7 +60,7 @@ public sealed partial class ConnectionItemViewModel : LocalizedViewModel, IDispo
     public ConnectionState State => Supervisor.State;
     public bool IsConnected => Supervisor.State == ConnectionState.Connected;
     public bool IsActive => Supervisor.IsRunning || IsConnected;
-    public bool IsWaiting => Supervisor.State == ConnectionState.WaitingForServer || Supervisor.State == ConnectionState.Connecting;
+    public bool IsWaiting => Supervisor.State is ConnectionState.WaitingForServer or ConnectionState.Connecting or ConnectionState.WaitingForNetwork;
     public bool IsError => Supervisor.State == ConnectionState.Error;
     public string? MountPoint => Supervisor.MountPoint;
     public bool HasDrive => MountPoint is not null;
@@ -74,6 +74,18 @@ public sealed partial class ConnectionItemViewModel : LocalizedViewModel, IDispo
     public string TrustText => Loc.Format("Connections_TrustText", UntrustedFingerprint ?? "");
 
     public string StatusText
+    {
+        get
+        {
+            string text = BaseStatusText;
+            int count = Supervisor.PendingUploadCount;
+            if (count > 0)
+                text += " · " + Loc.Format("Status_Uploads", count, Formatting.Size(Supervisor.PendingUploadBytes));
+            return text;
+        }
+    }
+
+    private string BaseStatusText
     {
         get
         {
@@ -93,6 +105,10 @@ public sealed partial class ConnectionItemViewModel : LocalizedViewModel, IDispo
                         : Loc.Get("Status_Waiting");
                     if (s.MountPoint is { } drive) wait += " · " + Loc.Format("Status_DriveOffline", drive);
                     return string.IsNullOrEmpty(s.LastError) ? wait : wait + " — " + s.LastError;
+                case ConnectionState.WaitingForNetwork:
+                    string network = Loc.Get("Status_WaitingForNetwork");
+                    if (s.MountPoint is { } offlineDrive) network += " · " + Loc.Format("Status_DriveOffline", offlineDrive);
+                    return network;
                 case ConnectionState.Error:
                     return Loc.Get("Status_Error") + ": " + s.LastError;
                 default:
@@ -126,7 +142,7 @@ public sealed partial class ConnectionItemViewModel : LocalizedViewModel, IDispo
     private void Connect() => Supervisor.Start();
 
     [RelayCommand(CanExecute = nameof(CanDisconnect))]
-    private Task DisconnectAsync() => Supervisor.StopAsync();
+    private Task DisconnectAsync() => _owner.DisconnectAsync(this);
 
     [RelayCommand]
     private void RetryNow() => Supervisor.RetryNow();

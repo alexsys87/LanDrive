@@ -15,6 +15,8 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
     private readonly IDriveMounter? _mounter;
     private readonly Func<ConnectionOptions> _options;
     private readonly Func<ConnectionSupervisor, DriveVolume>? _volumeFactory;
+    private readonly INetworkEnvironment? _network;
+    private readonly IReadOnlyList<NetworkRule> _rules;
     private readonly AsyncSignal _retry = new();
     private readonly AsyncSignal _suspect = new();
     private readonly object _gate = new();
@@ -26,7 +28,8 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
     private IMountedDrive? _drive;
 
     public ConnectionSupervisor(ConnectionProfile profile, IRemoteFileSystemFactory factory, IReachability reachability,
-        IDriveMounter? mounter, Func<ConnectionOptions> options, Func<ConnectionSupervisor, DriveVolume>? volumeFactory = null)
+        IDriveMounter? mounter, Func<ConnectionOptions> options, Func<ConnectionSupervisor, DriveVolume>? volumeFactory = null,
+        INetworkEnvironment? network = null)
     {
         Profile = profile;
         _factory = factory;
@@ -34,6 +37,29 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
         _mounter = mounter;
         _options = options;
         _volumeFactory = volumeFactory;
+        _network = network;
+        _rules = NetworkRules.Parse(profile.NetworkRules);
+    }
+
+    /// <summary>How often the network is checked against the rules while waiting for an allowed one.</summary>
+    public TimeSpan NetworkRecheckInterval { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>Files of the mounted drive waiting to be uploaded.</summary>
+    public int PendingUploadCount => _volume?.PendingUploadCount ?? 0;
+
+    public long PendingUploadBytes => _volume?.PendingUploadBytes ?? 0;
+
+    /// <summary>The profile's network rules allow connecting in the current network.</summary>
+    public bool IsNetworkAllowed()
+    {
+        if (_rules.Count == 0 || _network is null) return true;
+        NetworkSnapshot snapshot;
+        try { snapshot = _network.Current(); }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or System.Net.NetworkInformation.NetworkInformationException)
+        {
+            return true;
+        }
+        return NetworkRules.Allows(_rules, snapshot);
     }
 
     public ConnectionProfile Profile { get; }
@@ -158,7 +184,13 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
             var options = _options();
             var profile = Profile;
 
-            SetState(Attempt == 0 ? ConnectionState.Connecting : State);
+            if (!IsNetworkAllowed())
+            {
+                await WaitForNetworkAsync(ct).ConfigureAwait(false);
+                continue;
+            }
+
+            SetState(Attempt == 0 || State == ConnectionState.WaitingForNetwork ? ConnectionState.Connecting : State);
             bool reachable = profile.ProbeHost is not { } probeHost
                 || await _reachability.IsReachableAsync(probeHost, profile.EffectivePort, options.ConnectTimeout, ct).ConfigureAwait(false);
             if (!reachable)
@@ -218,6 +250,8 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
             EnsureMounted(profile);
             OnlineChanged?.Invoke(this, true); // after mounting: handlers may open the drive
 
+            _volume?.ResumeUploads();
+
             await MonitorAsync(fs, options, ct).ConfigureAwait(false);
             if (ct.IsCancellationRequested) return;
 
@@ -251,6 +285,12 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
                 _suspect.Consume();
             }
 
+            if (!IsNetworkAllowed())
+            {
+                Fail(new RemoteException(RemoteError.ConnectionLost, "The computer left the networks this connection is allowed in."));
+                return;
+            }
+
             try
             {
                 using var pingCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -266,6 +306,24 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
                 return;
             }
         }
+    }
+
+    /// <summary>Waits (without counting attempts) until the network changes or the next periodic check.</summary>
+    private async Task WaitForNetworkAsync(CancellationToken ct)
+    {
+        Attempt = 0;
+        NextRetryUtc = null;
+        LastError = null;
+        LastException = null;
+        SetState(ConnectionState.WaitingForNetwork);
+        if (_retry.Consume()) await Task.Delay(TimeSpan.FromSeconds(1), ct).ConfigureAwait(false); // let the change settle
+        var wake = _retry.WaitAsync();
+        try
+        {
+            await Task.WhenAny(Task.Delay(NetworkRecheckInterval, ct), wake).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) { }
+        _retry.Consume();
     }
 
     private async Task WaitBeforeRetryAsync(ConnectionOptions options, CancellationToken ct)
@@ -296,7 +354,11 @@ public sealed class ConnectionSupervisor : IRemoteSession, IAsyncDisposable, IDi
         }
         try
         {
-            _volume ??= _volumeFactory(this);
+            if (_volume is null)
+            {
+                _volume = _volumeFactory(this);
+                _volume.UploadsChanged += (_, _) => RaiseChanged();
+            }
             string label = string.IsNullOrWhiteSpace(profile.VolumeLabel) ? profile.DisplayName : profile.VolumeLabel;
             _drive = _mounter.Mount(_volume, new MountRequest(profile.DriveLetter, label, profile.DisplayName, NetworkDrive: true));
             MountError = null;

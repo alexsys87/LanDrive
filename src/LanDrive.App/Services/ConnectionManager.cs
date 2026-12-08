@@ -21,6 +21,7 @@ public sealed class ConnectionManager : IDisposable
     private readonly WinFspMounter _mounter;
     private readonly IRemoteFileSystemFactory _factory;
     private readonly IReachability _reachability = new TcpReachability();
+    private readonly INetworkEnvironment _network = WindowsNetworkNames.CreateEnvironment();
     private readonly List<ConnectionSupervisor> _supervisors = [];
     private readonly Dictionary<Guid, ConnectionState> _lastStates = [];
     private readonly Dictionary<Guid, string?> _lastMounts = [];
@@ -48,6 +49,9 @@ public sealed class ConnectionManager : IDisposable
     public bool IsWinFspInstalled => _mounter.IsAvailable;
 
     public ISecretProtector Secrets => _secrets;
+
+    /// <summary>The networks the computer is in (for "connect only in these networks").</summary>
+    public INetworkEnvironment Network => _network;
 
     public IRemoteFileSystemFactory Factory => _factory;
 
@@ -157,7 +161,7 @@ public sealed class ConnectionManager : IDisposable
     private ConnectionSupervisor CreateSupervisor(ConnectionProfile profile)
     {
         var supervisor = new ConnectionSupervisor(profile, _factory, _reachability, _mounter,
-            () => _settings.Settings.ToConnectionOptions(), CreateVolume);
+            () => _settings.Settings.ToConnectionOptions(), CreateVolume, _network);
         supervisor.Changed += OnSupervisorChanged;
         supervisor.OnlineChanged += OnOnlineChanged;
         return supervisor;
@@ -174,7 +178,17 @@ public sealed class ConnectionManager : IDisposable
             ReadOnly = supervisor.Profile.ReadOnly,
             HideDotFiles = s.HideDotFiles,
             BlockWindowsSystemFiles = s.BlockWindowsSystemFiles,
+            BackgroundUploads = s.BackgroundUploads,
+            ReadCacheBytes = Math.Clamp(s.ReadCacheMegabytes, 0, 1L << 20) * 1024 * 1024,
         });
+        int lastPending = volume.PendingUploadCount;
+        volume.UploadsChanged += (_, _) =>
+        {
+            int now = volume.PendingUploadCount;
+            if (Interlocked.Exchange(ref lastPending, now) > 0 && now == 0) _log.Info(supervisor.Profile.DisplayName, Loc.Get("Log_UploadsDone"));
+        };
+        if (volume.PendingUploadCount > 0)
+            _log.Info(supervisor.Profile.DisplayName, Loc.Format("Log_UploadsResumed", volume.PendingUploadCount, Formatting.Size(volume.PendingUploadBytes)));
         volume.UploadFailed += (_, f) =>
         {
             string text = Loc.Format("Notify_UploadFailedText", f.RemotePath, f.Error, f.SavedCopy);
@@ -205,6 +219,9 @@ public sealed class ConnectionManager : IDisposable
                 break;
             case ConnectionState.Connected when s.MountError is { } mountError:
                 _log.Warning(name, Loc.Format("Log_MountFailed", mountError));
+                break;
+            case ConnectionState.WaitingForNetwork when previous != ConnectionState.WaitingForNetwork:
+                _log.Info(name, Loc.Get("Log_WaitingForNetwork"));
                 break;
             case ConnectionState.WaitingForServer when previous != ConnectionState.WaitingForServer:
                 _log.Warning(name, Loc.Format("Log_Waiting", s.LastError ?? ""));
@@ -243,8 +260,51 @@ public sealed class ConnectionManager : IDisposable
         if (_settings.Settings.ShowNotifications) Notification?.Invoke(this, (title, text));
     }
 
+    /// <summary>Deletes the read cache of every connection (pending uploads are kept).</summary>
+    public long ClearReadCaches()
+    {
+        long freed = 0;
+        var active = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var s in Supervisors)
+        {
+            if (s.Volume?.Cache is { } cache)
+            {
+                freed += cache.TotalBytes;
+                cache.Clear();
+                active.Add(Path.GetFullPath(cache.Folder));
+            }
+        }
+        if (Directory.Exists(CacheRoot))
+        {
+            foreach (var folder in Directory.EnumerateDirectories(CacheRoot, "read", SearchOption.AllDirectories).ToList())
+            {
+                if (active.Contains(Path.GetFullPath(folder))) continue; // in use: emptied above
+                try
+                {
+                    freed += new DirectoryInfo(folder).EnumerateFiles().Where(f => f.Extension == ".data").Sum(f => f.Length);
+                    Directory.Delete(folder, recursive: true);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+        }
+        return freed;
+    }
+
+    /// <summary>Size of the read caches on disk.</summary>
+    public static long ReadCacheSize()
+    {
+        if (!Directory.Exists(CacheRoot)) return 0;
+        try
+        {
+            return Directory.EnumerateDirectories(CacheRoot, "read", SearchOption.AllDirectories)
+                .SelectMany(d => new DirectoryInfo(d).EnumerateFiles("*.data")).Sum(f => f.Length);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return 0; }
+    }
+
     private void OnNetworkChanged(object? sender, EventArgs e)
     {
+        WindowsNetworkNames.Invalidate();
         foreach (var s in Supervisors) s.NetworkChanged();
     }
 

@@ -19,6 +19,30 @@ public sealed record DriveVolumeOptions
     /// <summary>Do not create desktop.ini, Thumbs.db and similar Windows files on the server.</summary>
     public bool BlockWindowsSystemFiles { get; init; } = true;
 
+    /// <summary>
+    /// Closed files are queued (in CacheDirectory\uploads) and uploaded in the background instead of making the
+    /// program that saves them wait; files can also be saved while the server is away.
+    /// </summary>
+    public bool BackgroundUploads { get; init; }
+
+    /// <summary>Attempts before a queued file that the server keeps rejecting is moved to the failed uploads.</summary>
+    public int UploadAttempts { get; init; } = 5;
+
+    /// <summary>Pause after the first failed attempt; doubles with every further attempt.</summary>
+    public TimeSpan UploadRetryDelay { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>How often the upload worker checks for work and for the connection coming back.</summary>
+    public TimeSpan UploadPollInterval { get; init; } = TimeSpan.FromSeconds(2);
+
+    /// <summary>
+    /// Size of the read cache in CacheDirectory\read (bytes, 0 — off): files read completely or uploaded are kept
+    /// and opened again without the network, also while the server is away.
+    /// </summary>
+    public long ReadCacheBytes { get; init; }
+
+    /// <summary>Larger files are not cached (0 — a quarter of the cache).</summary>
+    public long ReadCacheMaxFileBytes { get; init; }
+
     /// <summary>Space reported when the server cannot tell (bytes).</summary>
     public long FallbackTotalBytes { get; init; } = 1L << 40;
 }

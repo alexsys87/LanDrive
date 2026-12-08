@@ -167,6 +167,17 @@ public sealed partial class ConnectionsPageViewModel : LocalizedViewModel
         return Task.CompletedTask;
     }
 
+    /// <summary>Disconnects; asks first while saved files are still waiting to be uploaded.</summary>
+    internal async Task DisconnectAsync(ConnectionItemViewModel item)
+    {
+        var s = item.Supervisor;
+        if (s.PendingUploadCount > 0
+            && !await _dialogs.ConfirmAsync(Loc.Get("Connections_PendingTitle"),
+                Loc.Format("Connections_PendingMessage", s.PendingUploadCount, Formatting.Size(s.PendingUploadBytes)), Loc.Get("Connections_Disconnect")))
+            return;
+        await s.StopAsync();
+    }
+
     internal async Task DeleteAsync(ConnectionItemViewModel item)
     {
         if (await _dialogs.ConfirmAsync(Loc.Format("Connections_DeleteTitle", item.Name), Loc.Get("Connections_DeleteMessage"),

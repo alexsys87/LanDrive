@@ -35,7 +35,7 @@ foreach ($server in $MountTests) {
     "Mount test: $server"
     $p = Start-Process -FilePath $exe -ArgumentList @('--mount-test', $server) -PassThru
     $null = $p.Handle
-    if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "The mount test of $server did not finish" }
+    if (-not $p.WaitForExit(300000)) { $p.Kill(); throw "The mount test of $server did not finish" }
     $log = Join-Path $data 'mount-test.log'
     Get-Content $log -ErrorAction SilentlyContinue
     Copy-Item $log (Join-Path $logs ("mount-test-" + ($server -replace '[^\w]+', '_') + ".log")) -ErrorAction SilentlyContinue

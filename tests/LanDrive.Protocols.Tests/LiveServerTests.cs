@@ -137,11 +137,20 @@ public class LiveServerTests
     /// <summary>The drive logic over the real protocol: create, write in parts, rename, read back, delete.</summary>
     internal static async Task DriveVolumeAsync(IRemoteFileSystem fs)
     {
+        await DriveVolumeAsync(fs, background: false);
+        await DriveVolumeAsync(fs, background: true);
+    }
+
+    private static async Task DriveVolumeAsync(IRemoteFileSystem fs, bool background)
+    {
         string temp = Path.Combine(Path.GetTempPath(), "landrive-live-" + Guid.NewGuid().ToString("N"));
         using var volume = new DriveVolume(new Session(fs), new DriveVolumeOptions
         {
             CacheDirectory = Path.Combine(temp, "cache"),
             FailedUploadsDirectory = Path.Combine(temp, "failed"),
+            BackgroundUploads = background,
+            ReadCacheBytes = background ? 1 << 20 : 0,
+            UploadPollInterval = TimeSpan.FromMilliseconds(100),
         });
         try
         {
@@ -159,6 +168,8 @@ public class LiveServerTests
             var buffer = new byte[100];
             int n = await volume.ReadAsync(r, 0, buffer);
             Assert.Equal("Hello, drive!", Encoding.UTF8.GetString(buffer, 0, n));
+            using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30))) await volume.WaitForUploadsAsync(cts.Token);
+            Assert.Equal("Hello, drive!", Encoding.UTF8.GetString(await ReadAllAsync(await fs.OpenReadAsync(r.Path, 0, CancellationToken.None))));
             await volume.CheckCanDeleteAsync(r);
             await volume.CleanupAsync(r, delete: true);
             volume.Close(r);

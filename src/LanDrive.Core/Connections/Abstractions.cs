@@ -9,6 +9,8 @@ public enum ConnectionState
     Disconnected,
     /// <summary>The server cannot be reached; trying again in the background.</summary>
     WaitingForServer,
+    /// <summary>The computer is not in a network where this connection is allowed (profile network rules).</summary>
+    WaitingForNetwork,
     Connecting,
     Connected,
     /// <summary>Stopped after an error that needs the user (wrong password, untrusted key).</summary>

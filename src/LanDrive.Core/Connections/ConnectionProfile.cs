@@ -74,6 +74,12 @@ public sealed class ConnectionProfile
     /// <summary>Keep trying when the server is unreachable and reconnect after the connection breaks.</summary>
     public bool AutoReconnect { get; set; } = true;
 
+    /// <summary>
+    /// Connect only in these networks: one <see cref="NetworkRule"/> per line (network name or SSID, subnet,
+    /// gateway, DNS suffix, adapter; "!" in front — never there). Empty — everywhere.
+    /// </summary>
+    public string NetworkRules { get; set; } = "";
+
     /// <summary>Port actually used: <see cref="Port"/> or the protocol default.</summary>
     [JsonIgnore]
     public int EffectivePort => Port > 0 ? Port : DefaultPort(Protocol, FtpSecurity, UseHttps, LanMirrorTransport);

@@ -6,8 +6,9 @@ namespace LanDrive.Core.Vfs;
 
 /// <summary>
 /// File-system semantics of a mounted drive on top of an <see cref="IRemoteSession"/>, independent of the
-/// driver: case-insensitive path resolution, a short-lived folder cache, ranged reads with a reusable
-/// stream, and writes into a local copy that is uploaded when the file is closed or flushed.
+/// driver: case-insensitive path resolution, a short-lived folder cache (reused while offline), ranged reads with a
+/// reusable stream, an optional on-disk read cache, and writes into a local copy that is uploaded when the file is
+/// closed — right away, or in the background through an <see cref="BackgroundUploader"/>.
 /// The WinFsp adapter translates its callbacks into these methods and exceptions into NTSTATUS.
 /// </summary>
 public sealed class DriveVolume : IDisposable
@@ -21,6 +22,8 @@ public sealed class DriveVolume : IDisposable
     private readonly ConcurrentDictionary<string, CachedListing> _listings = new(StringComparer.Ordinal);
     private readonly List<VfsHandle> _open = [];
     private readonly object _openLock = new();
+    private readonly BackgroundUploader? _uploads;
+    private readonly ReadCache? _readCache;
     private (SpaceInfo Space, DateTime Until)? _space;
 
     public DriveVolume(IRemoteSession session, DriveVolumeOptions options)
@@ -32,6 +35,21 @@ public sealed class DriveVolume : IDisposable
         {
             try { File.Delete(stale); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
+        if (options.ReadCacheBytes > 0)
+        {
+            long maxFile = options.ReadCacheMaxFileBytes > 0 ? options.ReadCacheMaxFileBytes : options.ReadCacheBytes / 4;
+            _readCache = new ReadCache(Path.Combine(options.CacheDirectory, "read"), options.ReadCacheBytes, maxFile);
+        }
+        if (options.BackgroundUploads)
+        {
+            _uploads = new BackgroundUploader(Path.Combine(options.CacheDirectory, "uploads"), session, options.UploadAttempts,
+                options.UploadRetryDelay, options.UploadPollInterval)
+            {
+                Uploaded = OnUploadedAsync,
+                GivenUp = OnUploadGivenUpAsync,
+            };
+            _uploads.Changed += (_, _) => UploadsChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     public DriveVolumeOptions Options { get; }
@@ -41,6 +59,25 @@ public sealed class DriveVolume : IDisposable
     public bool IsReadOnly => Options.ReadOnly || (_session.IsOnline && !_session.Capabilities.HasFlag(RemoteCapabilities.Write));
 
     public event EventHandler<UploadFailure>? UploadFailed;
+
+    /// <summary>The background upload queue changed (a file was queued, uploaded or given up).</summary>
+    public event EventHandler? UploadsChanged;
+
+    /// <summary>Files waiting to be uploaded (empty without background uploads).</summary>
+    public IReadOnlyList<PendingUpload> PendingUploads => _uploads?.Items ?? [];
+
+    public int PendingUploadCount => _uploads?.Count ?? 0;
+
+    public long PendingUploadBytes => _uploads?.TotalBytes ?? 0;
+
+    /// <summary>The read cache, or null when it is off.</summary>
+    public ReadCache? Cache => _readCache;
+
+    /// <summary>Waits until every queued file has been uploaded (or given up).</summary>
+    public Task WaitForUploadsAsync(CancellationToken ct = default) => _uploads?.WaitForEmptyAsync(ct) ?? Task.CompletedTask;
+
+    /// <summary>The connection is back: start uploading without waiting for the next check.</summary>
+    public void ResumeUploads() => _uploads?.Signal();
 
     /// <summary>Number of open handles (for diagnostics and tests).</summary>
     public int OpenHandleCount { get { lock (_openLock) return _open.Count; } }
@@ -71,7 +108,7 @@ public sealed class DriveVolume : IDisposable
         var resolved = await ResolveAsync(path, ct).ConfigureAwait(false);
         if (resolved.Item is null) throw RemoteException.NotFound(path);
         if (!resolved.Item.IsDirectory) throw new RemoteException(RemoteError.NotFound, $"Not a folder: {path}");
-        return await ListActualAsync(resolved.Path, ct).ConfigureAwait(false);
+        return await ListMergedAsync(resolved.Path, ct).ConfigureAwait(false);
     }
 
     /// <summary>The item at a Windows path (any letter case) or null if it does not exist.</summary>
@@ -97,12 +134,11 @@ public sealed class DriveVolume : IDisposable
     {
         path = RemotePath.Normalize(path);
         if (path == RemotePath.Root) return (path, RemoteItem.Directory(""));
-        if (!_session.IsOnline) throw RemoteException.Offline();
         var parts = path.TrimStart('/').Split('/');
         string current = RemotePath.Root;
         for (int i = 0; i < parts.Length; i++)
         {
-            var listing = await ListActualAsync(current, ct).ConfigureAwait(false);
+            var listing = await ListMergedAsync(current, ct).ConfigureAwait(false);
             var match = Find(listing, parts[i]);
             if (match is null)
             {
@@ -127,12 +163,47 @@ public sealed class DriveVolume : IDisposable
         return insensitive;
     }
 
+    /// <summary>The server's listing (cached; while offline the last one known, however old).</summary>
     private async Task<IReadOnlyList<RemoteItem>> ListActualAsync(string path, CancellationToken ct)
     {
-        if (_listings.TryGetValue(path, out var cached) && cached.Until > DateTime.UtcNow) return cached.Items;
+        if (_listings.TryGetValue(path, out var cached) && (cached.Until > DateTime.UtcNow || !_session.IsOnline)) return cached.Items;
+        if (!_session.IsOnline) throw RemoteException.Offline();
         var items = await _session.ExecuteAsync((fs, t) => fs.ListAsync(path, t), null, ct).ConfigureAwait(false);
         _listings[path] = new CachedListing(items, DateTime.UtcNow + Options.DirectoryCacheTtl);
         return items;
+    }
+
+    /// <summary>The server's listing with files that exist only locally so far: queued uploads and new open files.</summary>
+    private async Task<IReadOnlyList<RemoteItem>> ListMergedAsync(string path, CancellationToken ct) =>
+        Overlay(path, await ListActualAsync(path, ct).ConfigureAwait(false));
+
+    private IReadOnlyList<RemoteItem> Overlay(string directory, IReadOnlyList<RemoteItem> items)
+    {
+        if (_uploads is null) return items;
+        var pending = _uploads.InDirectory(directory);
+        List<VfsHandle> created;
+        lock (_openLock)
+            created = [.. _open.Where(h => h.IsNew && h.Local is not null && !h.Closed && RemotePath.GetParent(h.Path) == directory)];
+        if (pending.Count == 0 && created.Count == 0) return items;
+
+        var result = new List<RemoteItem>(items);
+        void Put(string name, long length, DateTime modified)
+        {
+            int i = result.FindIndex(x => x.Name == name);
+            if (i < 0) result.Add(new RemoteItem(name, false, length, modified));
+            else if (!result[i].IsDirectory) result[i] = result[i] with { Length = length, LastWriteTimeUtc = modified };
+        }
+        foreach (var p in pending) Put(RemotePath.GetName(p.RemotePath), p.Length, p.LastWriteTimeUtc ?? p.QueuedUtc);
+        foreach (var h in created) Put(RemotePath.GetName(h.Path), h.Length, h.LastWriteTimeUtc);
+        return result;
+    }
+
+    /// <summary>The file exists on the server (not only in the upload queue).</summary>
+    private async Task<bool> ExistsOnServerAsync(string path, CancellationToken ct)
+    {
+        var listing = await ListActualAsync(RemotePath.GetParent(path), ct).ConfigureAwait(false);
+        string name = RemotePath.GetName(path);
+        return listing.Any(i => i.Name == name);
     }
 
     /// <summary>Forgets cached listings of <paramref name="path"/>'s parent (and of the path itself and below).</summary>
@@ -173,6 +244,14 @@ public sealed class DriveVolume : IDisposable
             return Track(new VfsHandle(actual, RemoteItem.Directory(name, now)));
         }
 
+        if (_uploads is not null)
+        {
+            // Exists locally until it is closed and uploaded; works while the server is away.
+            var created = new VfsHandle(actual, new RemoteItem(name, false, 0, now)) { IsNew = true, Dirty = true };
+            StartLocalCopy(created);
+            return Track(created);
+        }
+
         // Create the empty file right away, so that it is visible and can be renamed before it is written.
         await _session.ExecuteAsync((fs, t) => fs.UploadAsync(actual, Stream.Null, null, null, t), null, ct).ConfigureAwait(false);
         Invalidate(actual);
@@ -191,22 +270,39 @@ public sealed class DriveVolume : IDisposable
             handle.ReadStream = null;
             if (delete)
             {
-                EnsureWritable(handle.Path);
-                string path = handle.Path;
-                if (handle.IsDirectory)
-                    await _session.ExecuteAsync((fs, t) => fs.DeleteDirectoryAsync(path, t), null, ct).ConfigureAwait(false);
-                else
-                    await _session.ExecuteAsync((fs, t) => fs.DeleteFileAsync(path, t), null, ct).ConfigureAwait(false);
-                handle.Dirty = false;
-                Invalidate(path);
+                await DeleteAsync(handle, ct).ConfigureAwait(false);
                 return;
             }
-            await UploadIfDirtyAsync(handle, ct).ConfigureAwait(false);
+            if (_uploads is not null) Enqueue(handle);
+            else await UploadIfDirtyAsync(handle, ct).ConfigureAwait(false);
         }
         finally
         {
             handle.Lock.Release();
         }
+    }
+
+    private async Task DeleteAsync(VfsHandle handle, CancellationToken ct)
+    {
+        EnsureWritable(handle.Path);
+        string path = handle.Path;
+        if (_uploads is not null)
+        {
+            _uploads.Remove(path);
+            await _uploads.WaitForUploadAsync(path, ct).ConfigureAwait(false);
+        }
+        bool onServer = handle.IsDirectory || (!handle.IsNew && await ExistsOnServerAsync(path, ct).ConfigureAwait(false));
+        if (onServer)
+        {
+            if (handle.IsDirectory)
+                await _session.ExecuteAsync((fs, t) => fs.DeleteDirectoryAsync(path, t), null, ct).ConfigureAwait(false);
+            else
+                await _session.ExecuteAsync((fs, t) => fs.DeleteFileAsync(path, t), null, ct).ConfigureAwait(false);
+            Invalidate(path);
+        }
+        _readCache?.Remove(path);
+        handle.Dirty = false;
+        handle.IsNew = false;
     }
 
     /// <summary>Releases the handle and its local copy. Never throws.</summary>
@@ -217,14 +313,30 @@ public sealed class DriveVolume : IDisposable
             handle.Closed = true;
             _open.Remove(handle);
         }
-        if (handle.Dirty) SaveFailedUpload(handle, "The file was closed before its changes could be uploaded.");
+        if (handle.Dirty)
+        {
+            // Paging writes after cleanup (memory-mapped files) or a cleanup that failed.
+            if (_uploads is not null) Enqueue(handle);
+            else SaveFailedUpload(handle, "The file was closed before its changes could be uploaded.");
+        }
         handle.Dispose();
     }
 
     public async Task FlushAsync(VfsHandle handle, CancellationToken ct = default)
     {
         await handle.Lock.WaitAsync(ct).ConfigureAwait(false);
-        try { await UploadIfDirtyAsync(handle, ct).ConfigureAwait(false); }
+        try
+        {
+            if (_uploads is not null)
+            {
+                // The local copy is the safe place until the file is closed and queued.
+                if (handle.Local is { } local) await local.FlushAsync(ct).ConfigureAwait(false);
+            }
+            else
+            {
+                await UploadIfDirtyAsync(handle, ct).ConfigureAwait(false);
+            }
+        }
         finally { handle.Lock.Release(); }
     }
 
@@ -237,13 +349,29 @@ public sealed class DriveVolume : IDisposable
         try
         {
             if (offset >= handle.Length) return 0;
+            if (handle.Local is null && !handle.SourceChecked)
+            {
+                handle.SourceChecked = true;
+                handle.Source = OpenLocalSource(handle);
+            }
+            if (handle.Local is null && handle.Source is { } source)
+            {
+                source.Position = offset;
+                return await ReadFullyAsync(source, buffer, ct).ConfigureAwait(false);
+            }
             if (handle.Local is null && !_session.Capabilities.HasFlag(RemoteCapabilities.RandomAccessRead) && offset != handle.ReadPosition)
-                await DownloadLocalCopyAsync(handle, ct).ConfigureAwait(false);
+                await DownloadLocalCopyAsync(handle, cache: true, ct).ConfigureAwait(false);
 
             if (handle.Local is { } local)
             {
                 local.Position = offset;
                 return await ReadFullyAsync(local, buffer, ct).ConfigureAwait(false);
+            }
+
+            if (offset == 0 && _readCache is not null && handle.Fill is not { IsActive: true } && handle.FillStarts < 2)
+            {
+                handle.FillStarts++;
+                handle.Fill = _readCache.BeginFill(handle.Path, handle.Item);
             }
 
             if (handle.ReadStream is null || handle.ReadPosition != offset)
@@ -266,6 +394,7 @@ public sealed class DriveVolume : IDisposable
                 handle.ReadStream = null;
                 throw;
             }
+            handle.Fill?.Append(offset, buffer.Span[..read]);
             handle.ReadPosition += read;
             if (read < buffer.Length)
             {
@@ -341,9 +470,15 @@ public sealed class DriveVolume : IDisposable
     public async Task CheckCanDeleteAsync(VfsHandle handle, CancellationToken ct = default)
     {
         EnsureWritable(handle.Path);
-        if (!handle.IsDirectory) return;
         string path = handle.Path;
-        var items = await _session.ExecuteAsync((fs, t) => fs.ListAsync(path, t), null, ct).ConfigureAwait(false);
+        if (!handle.IsDirectory)
+        {
+            // A file that exists only in the upload queue can be deleted offline; one on the server cannot.
+            if (!_session.IsOnline && !handle.IsNew && await ExistsOnServerAsync(path, ct).ConfigureAwait(false))
+                throw RemoteException.Offline();
+            return;
+        }
+        var items = Overlay(path, await _session.ExecuteAsync((fs, t) => fs.ListAsync(path, t), null, ct).ConfigureAwait(false));
         if (items.Count > 0) throw new RemoteException(RemoteError.DirectoryNotEmpty, $"The folder is not empty: {path}");
     }
 
@@ -357,19 +492,30 @@ public sealed class DriveVolume : IDisposable
         string to = RemotePath.Combine(toParent, RemotePath.GetName(toPath));
 
         bool sameItem = string.Equals(from, to, StringComparison.OrdinalIgnoreCase);
+        bool replacing = false;
         if (!sameItem)
         {
-            var existing = Find(await ListActualAsync(toParent, ct).ConfigureAwait(false), RemotePath.GetName(to));
+            var existing = Find(await ListMergedAsync(toParent, ct).ConfigureAwait(false), RemotePath.GetName(to));
             if (existing is not null)
             {
                 if (!replace) throw new RemoteException(RemoteError.AlreadyExists, $"Already exists: {toPath}");
                 if (existing.IsDirectory) throw new RemoteException(RemoteError.AccessDenied, $"Cannot replace a folder: {toPath}");
                 to = RemotePath.Combine(toParent, existing.Name);
+                replacing = true;
             }
         }
-        await _session.ExecuteAsync((fs, t) => fs.MoveAsync(from, to, replace && !sameItem, t), null, ct).ConfigureAwait(false);
-        Invalidate(from);
-        Invalidate(to);
+
+        if (_uploads is null)
+        {
+            await MoveAsync(from, to, replace && !sameItem, replacing: false, onServer: true, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            using var holdFrom = await _uploads.HoldAsync(from, ct).ConfigureAwait(false);
+            using var holdTo = await _uploads.HoldAsync(to, ct).ConfigureAwait(false);
+            bool onServer = item.IsDirectory || await ExistsOnServerAsync(from, ct).ConfigureAwait(false);
+            await MoveAsync(from, to, replace && !sameItem, replacing, onServer, ct).ConfigureAwait(false);
+        }
         lock (_openLock)
         {
             foreach (var h in _open)
@@ -379,6 +525,29 @@ public sealed class DriveVolume : IDisposable
                     h.Path = to + h.Path[from.Length..];
             }
         }
+    }
+
+    private async Task MoveAsync(string from, string to, bool overwrite, bool replacing, bool onServer, CancellationToken ct)
+    {
+        if (onServer)
+        {
+            await _session.ExecuteAsync((fs, t) => fs.MoveAsync(from, to, overwrite, t), null, ct).ConfigureAwait(false);
+            Invalidate(from);
+            Invalidate(to);
+        }
+        else if (replacing && _session.IsOnline && await ExistsOnServerAsync(to, ct).ConfigureAwait(false))
+        {
+            // The queued file will overwrite it; remove the old one now so that nobody sees it under the new name.
+            await _session.ExecuteAsync((fs, t) => fs.DeleteFileAsync(to, t), null, ct).ConfigureAwait(false);
+            Invalidate(to);
+        }
+        if (_uploads is not null)
+        {
+            if (replacing) _uploads.Remove(to); // an older queued version of the replaced file
+            _uploads.Rename(from, to);
+        }
+        _readCache?.Remove(from);
+        _readCache?.Remove(to);
     }
 
     // ---------------------------------------------------------------- helpers
@@ -405,12 +574,34 @@ public sealed class DriveVolume : IDisposable
     private async Task EnsureLocalCopyAsync(VfsHandle handle, CancellationToken ct, bool download = true)
     {
         if (handle.Local is not null) return;
-        if (download && handle.Item.Length > 0) await DownloadLocalCopyAsync(handle, ct).ConfigureAwait(false);
+        if (download && handle.Item.Length > 0) await DownloadLocalCopyAsync(handle, cache: false, ct).ConfigureAwait(false);
         else StartLocalCopy(handle);
+        handle.ResetSource();
     }
 
-    /// <summary>Downloads the whole file into the local copy (protocols without random access, edits of existing files).</summary>
-    private async Task DownloadLocalCopyAsync(VfsHandle handle, CancellationToken ct)
+    /// <summary>A queued upload or a matching read-cache copy of the file, or null.</summary>
+    private FileStream? OpenLocalSource(VfsHandle handle)
+    {
+        if (_uploads?.Find(handle.Path) is { } pending)
+        {
+            try
+            {
+                return new FileStream(_uploads.DataPath(pending), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete,
+                    64 * 1024, FileOptions.RandomAccess);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Uploaded meanwhile (and possibly moved into the read cache).
+            }
+        }
+        return _readCache?.TryOpen(handle.Path, handle.Item);
+    }
+
+    /// <summary>
+    /// Fills the local copy with the whole file (protocols without random access, edits of existing files): from a
+    /// queued upload or the read cache when possible, otherwise downloaded.
+    /// </summary>
+    private async Task DownloadLocalCopyAsync(VfsHandle handle, bool cache, CancellationToken ct)
     {
         handle.ReadStream?.Dispose();
         handle.ReadStream = null;
@@ -419,11 +610,26 @@ public sealed class DriveVolume : IDisposable
         var local = handle.Local!;
         try
         {
-            await _session.ExecuteAsync(async (fs, t) =>
+            var source = handle.Source ?? OpenLocalSource(handle);
+            if (source is not null)
             {
-                await using var remote = await fs.OpenReadAsync(path, 0, t).ConfigureAwait(false);
-                await remote.CopyToAsync(local, 256 * 1024, t).ConfigureAwait(false);
-            }, Timeout.InfiniteTimeSpan, ct).ConfigureAwait(false);
+                await using (source.ConfigureAwait(false))
+                {
+                    source.Position = 0;
+                    await source.CopyToAsync(local, 256 * 1024, ct).ConfigureAwait(false);
+                }
+                handle.Source = null;
+                handle.SourceChecked = true;
+            }
+            else
+            {
+                await _session.ExecuteAsync(async (fs, t) =>
+                {
+                    await using var remote = await fs.OpenReadAsync(path, 0, t).ConfigureAwait(false);
+                    await remote.CopyToAsync(local, 256 * 1024, t).ConfigureAwait(false);
+                }, Timeout.InfiniteTimeSpan, ct).ConfigureAwait(false);
+                if (cache) _readCache?.Store(path, local, handle.Item);
+            }
             await local.FlushAsync(ct).ConfigureAwait(false);
         }
         catch
@@ -434,6 +640,48 @@ public sealed class DriveVolume : IDisposable
             handle.LocalPath = null;
             throw;
         }
+    }
+
+    /// <summary>Moves a changed local copy into the upload queue (the handle reads the queued data from now on).</summary>
+    private void Enqueue(VfsHandle handle)
+    {
+        if (!handle.Dirty || handle.Local is null || handle.LocalPath is null) return;
+        var local = handle.Local;
+        string file = handle.LocalPath;
+        try
+        {
+            local.Flush();
+            long length = local.Length;
+            local.Dispose();
+            handle.Local = null;
+            _uploads!.Enqueue(file, handle.Path, handle.PendingWriteTimeUtc);
+            handle.LocalPath = null;
+            handle.Dirty = false;
+            handle.IsNew = false;
+            handle.Item = handle.Item with { Length = length, LastWriteTimeUtc = handle.PendingWriteTimeUtc ?? DateTime.UtcNow };
+            handle.ResetSource();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SaveFailedCopy(handle.Path, file, ex.Message);
+            handle.Dirty = false;
+        }
+    }
+
+    private async Task OnUploadedAsync(PendingUpload item, string file)
+    {
+        Invalidate(item.RemotePath);
+        if (_readCache is null) return;
+        var listing = await ListActualAsync(RemotePath.GetParent(item.RemotePath), CancellationToken.None).ConfigureAwait(false);
+        string name = RemotePath.GetName(item.RemotePath);
+        if (listing.FirstOrDefault(i => i.Name == name) is { IsDirectory: false } uploaded) _readCache.Adopt(item.RemotePath, file, uploaded);
+    }
+
+    private Task OnUploadGivenUpAsync(PendingUpload item, string file)
+    {
+        SaveFailedCopy(item.RemotePath, file, item.LastError ?? "The server rejected the file.");
+        Invalidate(item.RemotePath);
+        return Task.CompletedTask;
     }
 
     private async Task UploadIfDirtyAsync(VfsHandle handle, CancellationToken ct)
@@ -483,6 +731,21 @@ public sealed class DriveVolume : IDisposable
         }
     }
 
+    private void SaveFailedCopy(string remotePath, string file, string error)
+    {
+        try
+        {
+            Directory.CreateDirectory(Options.FailedUploadsDirectory);
+            string target = Path.Combine(Options.FailedUploadsDirectory, $"{DateTime.Now:yyyyMMdd-HHmmss} {SafeName(RemotePath.GetName(remotePath))}");
+            File.Copy(file, target, overwrite: true);
+            UploadFailed?.Invoke(this, new UploadFailure(remotePath, target, error));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            UploadFailed?.Invoke(this, new UploadFailure(remotePath, "", error + " " + ex.Message));
+        }
+    }
+
     private static string SafeName(string name)
     {
         foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
@@ -511,9 +774,14 @@ public sealed class DriveVolume : IDisposable
         }
         foreach (var h in handles)
         {
-            if (h.Dirty) SaveFailedUpload(h, "The drive was unmounted before the file was uploaded.");
+            if (h.Dirty)
+            {
+                if (_uploads is not null) Enqueue(h);
+                else SaveFailedUpload(h, "The drive was unmounted before the file was uploaded.");
+            }
             h.Dispose();
         }
+        _uploads?.Dispose(); // an upload in progress stays queued and continues next time
         _listings.Clear();
     }
 

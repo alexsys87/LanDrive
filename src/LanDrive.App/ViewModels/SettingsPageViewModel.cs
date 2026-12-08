@@ -15,6 +15,7 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
     private readonly DialogService _dialogs;
     private readonly UpdateService _updates;
     private readonly LogService _log;
+    private readonly ConnectionManager _manager;
 
     [ObservableProperty]
     private LocalizedOption<AppTheme> _selectedTheme;
@@ -23,8 +24,9 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
     private LocalizedOption<LanguageMode> _selectedLanguage;
 
     public SettingsPageViewModel(SettingsService settings, AppearanceService appearance, DialogService dialogs, UpdateService updates,
-        ConnectionsPageViewModel connections, LogService log, RcloneService rclone)
+        ConnectionsPageViewModel connections, LogService log, RcloneService rclone, ConnectionManager manager)
     {
+        _manager = manager;
         _settings = settings;
         _appearance = appearance;
         _dialogs = dialogs;
@@ -163,6 +165,21 @@ public sealed partial class SettingsPageViewModel : LocalizedViewModel
     public double DirectoryCache { get => S.DirectoryCacheSeconds; set { S.DirectoryCacheSeconds = (int)Math.Clamp(value, 0, 3600); Save(); } }
     public bool HideDotFiles { get => S.HideDotFiles; set { S.HideDotFiles = value; Save(); } }
     public bool BlockWindowsSystemFiles { get => S.BlockWindowsSystemFiles; set { S.BlockWindowsSystemFiles = value; Save(); } }
+    public bool BackgroundUploads { get => S.BackgroundUploads; set { S.BackgroundUploads = value; Save(); } }
+    public double ReadCacheMegabytes { get => S.ReadCacheMegabytes; set { S.ReadCacheMegabytes = (long)Math.Clamp(value, 0, 1 << 20); Save(); } }
+
+    public string ReadCacheUsedText => Loc.Format("Settings_ReadCacheUsed", Formatting.Size(ConnectionManager.ReadCacheSize()));
+
+    [RelayCommand]
+    private void ClearReadCache()
+    {
+        long freed = _manager.ClearReadCaches();
+        _log.Info("LanDrive", Loc.Format("Log_ReadCacheCleared", Formatting.Size(freed)));
+        OnPropertyChanged(nameof(ReadCacheUsedText));
+    }
+
+    /// <summary>Refreshes the cache size shown when the page is opened.</summary>
+    public void RefreshCacheSize() => OnPropertyChanged(nameof(ReadCacheUsedText));
 
     public string LanMirrorPorts
     {

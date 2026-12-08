@@ -67,6 +67,10 @@ public sealed class AppSettings
     public int DirectoryCacheSeconds { get; set; } = 10;
     public bool HideDotFiles { get; set; } = true;
     public bool BlockWindowsSystemFiles { get; set; } = true;
+    /// <summary>Upload saved files in the background (also while the server is away).</summary>
+    public bool BackgroundUploads { get; set; } = true;
+    /// <summary>Read cache per connection, MB (0 — off).</summary>
+    public long ReadCacheMegabytes { get; set; } = 2048;
 
     // Clouds: app key / client ID of the registered apps (empty — the ones built into the release, if any)
     public string DropboxAppKey { get; set; } = "";

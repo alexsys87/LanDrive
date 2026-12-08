@@ -55,6 +55,8 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
     [ObservableProperty] private bool _readOnly;
     [ObservableProperty] private bool _openExplorerOnMount;
     [ObservableProperty] private bool _autoConnect;
+    [ObservableProperty] private string _networkRules = "";
+    [ObservableProperty] private string _currentNetworkText = "";
     [ObservableProperty] private bool _autoReconnect;
     [ObservableProperty] private string? _testResult;
     [ObservableProperty]
@@ -135,6 +137,7 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
         _openExplorerOnMount = profile.OpenExplorerOnMount;
         _autoConnect = profile.AutoConnect;
         _autoReconnect = profile.AutoReconnect;
+        _networkRules = profile.NetworkRules;
     }
 
     public bool IsNew { get; }
@@ -227,6 +230,42 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
         catch (Exception ex) when (ex is FormatException or System.Security.Cryptography.CryptographicException) { return ""; }
     }
 
+    /// <summary>Lines of <see cref="NetworkRules"/> that are not understood (shown under the box).</summary>
+    public string NetworkRulesError
+    {
+        get
+        {
+            var invalid = LanDrive.Core.Connections.NetworkRules.Invalid(NetworkRules);
+            return invalid.Count == 0 ? "" : Loc.Format("Editor_NetworkRulesInvalid", string.Join(", ", invalid));
+        }
+    }
+
+    public bool HasNetworkRulesError => NetworkRulesError.Length > 0;
+
+    partial void OnNetworkRulesChanged(string value)
+    {
+        OnPropertyChanged(nameof(NetworkRulesError));
+        OnPropertyChanged(nameof(HasNetworkRulesError));
+    }
+
+    /// <summary>Shows the current network (computed on demand: it may start netsh).</summary>
+    [RelayCommand]
+    private void RefreshCurrentNetwork() =>
+        CurrentNetworkText = Loc.Format("Editor_CurrentNetwork", LanDrive.Core.Connections.NetworkRules.Summary(_manager.Network.Current()));
+
+    /// <summary>Appends rules for the network the computer is in now.</summary>
+    [RelayCommand]
+    private void AddCurrentNetwork()
+    {
+        var snapshot = _manager.Network.Current();
+        CurrentNetworkText = Loc.Format("Editor_CurrentNetwork", LanDrive.Core.Connections.NetworkRules.Summary(snapshot));
+        var existing = NetworkRules.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim()).ToList();
+        var added = LanDrive.Core.Connections.NetworkRules.Describe(snapshot).Where(l => !existing.Contains(l, StringComparer.OrdinalIgnoreCase)).ToList();
+        if (added.Count == 0) return;
+        existing.AddRange(added);
+        NetworkRules = string.Join(Environment.NewLine, existing);
+    }
+
     /// <summary>The edited profile, or null with <see cref="ValidationError"/> set.</summary>
     public ConnectionProfile? ToProfile()
     {
@@ -280,6 +319,8 @@ public sealed partial class ConnectionEditorViewModel : LocalizedViewModel
         p.OpenExplorerOnMount = OpenExplorerOnMount;
         p.AutoConnect = AutoConnect;
         p.AutoReconnect = AutoReconnect;
+        p.NetworkRules = string.Join(Environment.NewLine,
+            NetworkRules.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim()).Where(l => l.Length > 0));
         p.ProtectedRefreshToken = IsCloud ? _protectedRefreshToken : null;
         p.OAuthClientId = IsCloud ? _oauthClientId : null;
         p.CloudAccount = IsCloud ? CloudAccount : null;

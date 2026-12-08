@@ -100,6 +100,8 @@ Close LanDrive and unpack the archive over the current copy.</value></data>
   <data name="Connections_CopyName" xml:space="preserve"><value>{0} (copy)</value></data>
   <data name="Connections_DeleteTitle" xml:space="preserve"><value>Delete "{0}"?</value></data>
   <data name="Connections_DeleteMessage" xml:space="preserve"><value>The connection is closed, its drive is removed and the saved settings are deleted. Files on the server are not touched.</value></data>
+  <data name="Connections_PendingTitle" xml:space="preserve"><value>Files are still being uploaded</value></data>
+  <data name="Connections_PendingMessage" xml:space="preserve"><value>{0} saved files ({1}) have not reached the server yet. They stay on this computer and are uploaded the next time the connection is established.</value></data>
   <data name="Connections_TrustText" xml:space="preserve"><value>The server presented a key or certificate that is not trusted yet: {0}. Compare it with the server's real fingerprint before trusting it.</value></data>
   <data name="Trust_Title" xml:space="preserve"><value>Trust this server?</value></data>
   <data name="Trust_Message" xml:space="preserve"><value>"{0}" presented the fingerprint
@@ -113,6 +115,8 @@ Trust it only if it matches the server's real fingerprint. If the fingerprint ch
   <data name="Status_Connecting" xml:space="preserve"><value>Connecting…</value></data>
   <data name="Status_Waiting" xml:space="preserve"><value>Server unavailable, waiting</value></data>
   <data name="Status_WaitingRetry" xml:space="preserve"><value>Server unavailable, next try in {0} s</value></data>
+  <data name="Status_WaitingForNetwork" xml:space="preserve"><value>Not in an allowed network, waiting</value></data>
+  <data name="Status_Uploads" xml:space="preserve"><value>{0} files to upload ({1})</value></data>
   <data name="Status_Error" xml:space="preserve"><value>Error</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Not connected</value></data>
   <data name="WinFsp_Section" xml:space="preserve"><value>Drive driver</value></data>
@@ -170,6 +174,12 @@ Trust it only if it matches the server's real fingerprint. If the fingerprint ch
   <data name="Editor_AutoConnect" xml:space="preserve"><value>Connect when LanDrive starts</value></data>
   <data name="Editor_AutoReconnect" xml:space="preserve"><value>Reconnect automatically</value></data>
   <data name="Editor_AutoReconnectHint" xml:space="preserve"><value>Waits while the server is unavailable and connects as soon as it answers; restores a broken connection.</value></data>
+  <data name="Editor_NetworkRules" xml:space="preserve"><value>Connect only in these networks</value></data>
+  <data name="Editor_NetworkRulesHint" xml:space="preserve"><value>One per line: network or Wi-Fi name (HomeWiFi, Office*), subnet (192.168.1.0/24), gateway:192.168.1.1, dns:corp.local, adapter:Ethernet; "!" in front — never in this network. Empty — everywhere.</value></data>
+  <data name="Editor_NetworkRulesInvalid" xml:space="preserve"><value>Not understood: {0}</value></data>
+  <data name="Editor_CurrentNetwork" xml:space="preserve"><value>Now: {0}</value></data>
+  <data name="Editor_AddCurrentNetwork" xml:space="preserve"><value>Add current network</value></data>
+  <data name="Editor_ShowCurrentNetwork" xml:space="preserve"><value>Show current network</value></data>
   <data name="Editor_Test" xml:space="preserve"><value>Test connection</value></data>
   <data name="Editor_Testing" xml:space="preserve"><value>Connecting…</value></data>
   <data name="Editor_TestOk" xml:space="preserve"><value>Works: {0}, {1} items in the folder, {2}.</value></data>
@@ -225,6 +235,10 @@ Trust it only if it matches the server's real fingerprint. If the fingerprint ch
   <data name="Log_Connected" xml:space="preserve"><value>Connected over {0}, drive {1}</value></data>
   <data name="Log_MountFailed" xml:space="preserve"><value>The drive was not mounted: {0}</value></data>
   <data name="Log_Waiting" xml:space="preserve"><value>Waiting for the server: {0}</value></data>
+  <data name="Log_WaitingForNetwork" xml:space="preserve"><value>Waiting for a network where this connection is allowed</value></data>
+  <data name="Log_UploadsResumed" xml:space="preserve"><value>{0} saved files ({1}) are waiting to be uploaded</value></data>
+  <data name="Log_UploadsDone" xml:space="preserve"><value>All saved files are uploaded</value></data>
+  <data name="Log_ReadCacheCleared" xml:space="preserve"><value>Read cache cleared ({0})</value></data>
   <data name="Log_Disconnected" xml:space="preserve"><value>Disconnected</value></data>
   <data name="Notify_Connected" xml:space="preserve"><value>Connected: {0}</value></data>
   <data name="Notify_Lost" xml:space="preserve"><value>The connection is lost; reconnecting when the server is back.</value></data>
@@ -268,6 +282,12 @@ Trust it only if it matches the server's real fingerprint. If the fingerprint ch
   <data name="Settings_DirectoryCacheDescription" xml:space="preserve"><value>How long a folder listing is reused. Lower — changes made by others show up faster; higher — less traffic.</value></data>
   <data name="Settings_HideDotFiles" xml:space="preserve"><value>Hide files starting with a dot</value></data>
   <data name="Settings_HideDotFilesDescription" xml:space="preserve"><value>Unix hidden files (.git, .bashrc) get the Hidden attribute in Explorer.</value></data>
+  <data name="Settings_BackgroundUploads" xml:space="preserve"><value>Upload in the background</value></data>
+  <data name="Settings_BackgroundUploadsDescription" xml:space="preserve"><value>Saving a file does not wait for the network: it is queued and uploaded right after, with retries; while the server is away files can still be saved. Applies to the next connection.</value></data>
+  <data name="Settings_ReadCache" xml:space="preserve"><value>Read cache, MB per connection</value></data>
+  <data name="Settings_ReadCacheDescription" xml:space="preserve"><value>Files read completely or uploaded are kept on this computer and open again without the network, also while the server is away. 0 — off.</value></data>
+  <data name="Settings_ReadCacheUsed" xml:space="preserve"><value>In use: {0}</value></data>
+  <data name="Settings_ReadCacheClear" xml:space="preserve"><value>Clear</value></data>
   <data name="Settings_BlockSystemFiles" xml:space="preserve"><value>Do not create desktop.ini and Thumbs.db</value></data>
   <data name="Settings_BlockSystemFilesDescription" xml:space="preserve"><value>Explorer's service files are not written to the server.</value></data>
   <data name="Settings_Folders" xml:space="preserve"><value>Folders</value></data>

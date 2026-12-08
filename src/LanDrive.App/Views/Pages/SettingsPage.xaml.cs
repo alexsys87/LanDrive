@@ -9,5 +9,9 @@ public partial class SettingsPage : Page
     {
         DataContext = viewModel;
         InitializeComponent();
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible) viewModel.RefreshCacheSize();
+        };
     }
 }

@@ -186,6 +186,29 @@
                 </ui:CardControl.Header>
                 <ui:ToggleSwitch IsChecked="{Binding BlockWindowsSystemFiles}" />
             </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon ArrowUpload24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_BackgroundUploads}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_BackgroundUploadsDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding BackgroundUploads}" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Database24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Settings_ReadCache}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{loc:Tr Settings_ReadCacheDescription}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding ReadCacheUsedText}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:NumberBox Width="160" MaxDecimalPlaces="0" Maximum="1048576" Minimum="0" SpinButtonPlacementMode="Compact"
+                                  Value="{Binding ReadCacheMegabytes, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                    <ui:Button Margin="8,0,0,0" Command="{Binding ClearReadCacheCommand}" Content="{loc:Tr Settings_ReadCacheClear}" />
+                </StackPanel>
+            </ui:CardControl>
             <ui:CardControl Margin="0,0,0,20" Icon="{ui:SymbolIcon Folder24}">
                 <ui:CardControl.Header>
                     <StackPanel>

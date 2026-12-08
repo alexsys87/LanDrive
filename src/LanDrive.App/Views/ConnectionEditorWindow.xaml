@@ -228,6 +228,18 @@
                 <CheckBox Margin="0,8,0,0" Content="{loc:Tr Editor_AutoConnect}" IsChecked="{Binding AutoConnect}" />
                 <CheckBox Margin="0,4,0,0" Content="{loc:Tr Editor_AutoReconnect}" IsChecked="{Binding AutoReconnect}" />
                 <TextBlock Margin="28,0,0,0" Style="{StaticResource SecondaryText}" Text="{loc:Tr Editor_AutoReconnectHint}" />
+
+                <TextBlock Margin="0,12,0,4" Text="{loc:Tr Editor_NetworkRules}" />
+                <TextBox MinHeight="64" AcceptsReturn="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto"
+                         FontFamily="Consolas" Text="{Binding NetworkRules, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{loc:Tr Editor_NetworkRulesHint}" />
+                <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Text="{Binding NetworkRulesError}"
+                           TextWrapping="Wrap" Visibility="{Binding HasNetworkRulesError, Converter={StaticResource BoolToVisibility}}" />
+                <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                    <ui:Button Command="{Binding AddCurrentNetworkCommand}" Content="{loc:Tr Editor_AddCurrentNetwork}" Icon="{ui:SymbolIcon Globe24}" />
+                    <ui:Button Margin="8,0,0,0" Command="{Binding RefreshCurrentNetworkCommand}" Content="{loc:Tr Editor_ShowCurrentNetwork}" />
+                </StackPanel>
+                <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryText}" Text="{Binding CurrentNetworkText}" TextWrapping="Wrap" />
             </StackPanel>
         </ScrollViewer>
 

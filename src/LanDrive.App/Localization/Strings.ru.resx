@@ -100,6 +100,8 @@
   <data name="Connections_CopyName" xml:space="preserve"><value>{0} (копия)</value></data>
   <data name="Connections_DeleteTitle" xml:space="preserve"><value>Удалить «{0}»?</value></data>
   <data name="Connections_DeleteMessage" xml:space="preserve"><value>Подключение закроется, диск будет отключён, сохранённые настройки удалены. Файлы на сервере не затрагиваются.</value></data>
+  <data name="Connections_PendingTitle" xml:space="preserve"><value>Файлы ещё загружаются</value></data>
+  <data name="Connections_PendingMessage" xml:space="preserve"><value>Сохранённые файлы ({0}, {1}) ещё не попали на сервер. Они останутся на этом компьютере и загрузятся при следующем подключении.</value></data>
   <data name="Connections_TrustText" xml:space="preserve"><value>Сервер предъявил ключ или сертификат, которому ещё нет доверия: {0}. Сверьте его с настоящим отпечатком сервера, прежде чем доверять.</value></data>
   <data name="Trust_Title" xml:space="preserve"><value>Доверять этому серверу?</value></data>
   <data name="Trust_Message" xml:space="preserve"><value>«{0}» предъявил отпечаток
@@ -113,6 +115,8 @@
   <data name="Status_Connecting" xml:space="preserve"><value>Подключение…</value></data>
   <data name="Status_Waiting" xml:space="preserve"><value>Сервер недоступен, ожидание</value></data>
   <data name="Status_WaitingRetry" xml:space="preserve"><value>Сервер недоступен, повтор через {0} с</value></data>
+  <data name="Status_WaitingForNetwork" xml:space="preserve"><value>Не в разрешённой сети, ожидание</value></data>
+  <data name="Status_Uploads" xml:space="preserve"><value>файлов к загрузке: {0} ({1})</value></data>
   <data name="Status_Error" xml:space="preserve"><value>Ошибка</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Не подключено</value></data>
   <data name="WinFsp_Section" xml:space="preserve"><value>Драйвер дисков</value></data>
@@ -170,6 +174,12 @@
   <data name="Editor_AutoConnect" xml:space="preserve"><value>Подключать при запуске LanDrive</value></data>
   <data name="Editor_AutoReconnect" xml:space="preserve"><value>Переподключаться автоматически</value></data>
   <data name="Editor_AutoReconnectHint" xml:space="preserve"><value>Ждёт, пока сервер недоступен, и подключается, как только он ответит; восстанавливает оборвавшееся соединение.</value></data>
+  <data name="Editor_NetworkRules" xml:space="preserve"><value>Подключать только в этих сетях</value></data>
+  <data name="Editor_NetworkRulesHint" xml:space="preserve"><value>По одному в строке: имя сети или Wi-Fi (HomeWiFi, Office*), подсеть (192.168.1.0/24), gateway:192.168.1.1, dns:corp.local, adapter:Ethernet; «!» в начале — никогда в этой сети. Пусто — везде.</value></data>
+  <data name="Editor_NetworkRulesInvalid" xml:space="preserve"><value>Не распознано: {0}</value></data>
+  <data name="Editor_CurrentNetwork" xml:space="preserve"><value>Сейчас: {0}</value></data>
+  <data name="Editor_AddCurrentNetwork" xml:space="preserve"><value>Добавить текущую сеть</value></data>
+  <data name="Editor_ShowCurrentNetwork" xml:space="preserve"><value>Показать текущую сеть</value></data>
   <data name="Editor_Test" xml:space="preserve"><value>Проверить подключение</value></data>
   <data name="Editor_Testing" xml:space="preserve"><value>Подключение…</value></data>
   <data name="Editor_TestOk" xml:space="preserve"><value>Работает: {0}, в папке {1} элементов, {2}.</value></data>
@@ -225,6 +235,10 @@
   <data name="Log_Connected" xml:space="preserve"><value>Подключено через {0}, диск {1}</value></data>
   <data name="Log_MountFailed" xml:space="preserve"><value>Диск не подключён: {0}</value></data>
   <data name="Log_Waiting" xml:space="preserve"><value>Ожидание сервера: {0}</value></data>
+  <data name="Log_WaitingForNetwork" xml:space="preserve"><value>Ожидание сети, в которой разрешено это подключение</value></data>
+  <data name="Log_UploadsResumed" xml:space="preserve"><value>Ждут загрузки на сервер сохранённых файлов: {0} ({1})</value></data>
+  <data name="Log_UploadsDone" xml:space="preserve"><value>Все сохранённые файлы загружены на сервер</value></data>
+  <data name="Log_ReadCacheCleared" xml:space="preserve"><value>Кэш чтения очищен ({0})</value></data>
   <data name="Log_Disconnected" xml:space="preserve"><value>Отключено</value></data>
   <data name="Notify_Connected" xml:space="preserve"><value>Подключено: {0}</value></data>
   <data name="Notify_Lost" xml:space="preserve"><value>Соединение потеряно; переподключение, как только сервер вернётся.</value></data>
@@ -268,6 +282,12 @@
   <data name="Settings_DirectoryCacheDescription" xml:space="preserve"><value>Сколько использовать полученный список папки. Меньше — быстрее видны чужие изменения, больше — меньше запросов.</value></data>
   <data name="Settings_HideDotFiles" xml:space="preserve"><value>Скрывать файлы, начинающиеся с точки</value></data>
   <data name="Settings_HideDotFilesDescription" xml:space="preserve"><value>Скрытые файлы Unix (.git, .bashrc) получают атрибут «Скрытый» в проводнике.</value></data>
+  <data name="Settings_BackgroundUploads" xml:space="preserve"><value>Загружать в фоне</value></data>
+  <data name="Settings_BackgroundUploadsDescription" xml:space="preserve"><value>Сохранение не ждёт сети: файл ставится в очередь и сразу загружается, с повторами; пока сервер недоступен, файлы всё равно можно сохранять. Действует со следующего подключения.</value></data>
+  <data name="Settings_ReadCache" xml:space="preserve"><value>Кэш чтения, МБ на подключение</value></data>
+  <data name="Settings_ReadCacheDescription" xml:space="preserve"><value>Прочитанные целиком и загруженные файлы хранятся на компьютере и открываются повторно без сети, в том числе когда сервер недоступен. 0 — выключен.</value></data>
+  <data name="Settings_ReadCacheUsed" xml:space="preserve"><value>Занято: {0}</value></data>
+  <data name="Settings_ReadCacheClear" xml:space="preserve"><value>Очистить</value></data>
   <data name="Settings_BlockSystemFiles" xml:space="preserve"><value>Не создавать desktop.ini и Thumbs.db</value></data>
   <data name="Settings_BlockSystemFilesDescription" xml:space="preserve"><value>Служебные файлы проводника не записываются на сервер.</value></data>
   <data name="Settings_Folders" xml:space="preserve"><value>Папки</value></data>

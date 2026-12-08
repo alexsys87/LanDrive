@@ -91,7 +91,8 @@ jobs:
           if-no-files-found: error
 
       - name: Publish standalone single exe
-        run: dotnet publish src/LanDrive.App -f net${{ matrix.dotnet }}.0-windows -p:PublishProfile=win-x64-standalone -o publish/standalone
+        # With a version, as in releases: the mount tests then run on what users get.
+        run: dotnet publish src/LanDrive.App -f net${{ matrix.dotnet }}.0-windows -p:PublishProfile=win-x64-standalone -p:Version=0.9.0 -o publish/standalone
 
       - uses: actions/upload-artifact@v6
         with:

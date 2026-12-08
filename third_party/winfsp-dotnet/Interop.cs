@@ -1542,14 +1542,16 @@ namespace Fsp.Interop
         }
         private static void CheckVersion()
         {
-            /* LanDrive: the assembly version instead of the file of Assembly.Location, which is empty in a single-file exe. */
-            System.Version Info = typeof(Api).Assembly.GetName().Version;
+            /* LanDrive: the API version of this binding is a constant. Upstream reads the version of the file at
+             * Assembly.Location, which is empty in a single-file exe, and the assembly version cannot be used either:
+             * a build with -p:Version=<app version> (releases) changes it. */
+            const UInt32 RequiredMajor = 2, RequiredMinor = 0;
             UInt32 Version = 0, VersionMajor, VersionMinor;
             FspVersion(out Version); VersionMajor = Version >> 16; VersionMinor = Version & 0xFFFF;
-            if (Info.Major != VersionMajor || Info.Minor > VersionMinor)
+            if (RequiredMajor != VersionMajor || RequiredMinor > VersionMinor)
                 throw new TypeLoadException(String.Format(
-                    "incorrect dll version (need {0}.{1}, have {2}.{3})",
-                    Info.Major, Info.Minor, VersionMajor, VersionMinor));
+                    "WinFsp {2}.{3} is installed, this program needs WinFsp {0}.x (at least {0}.{1})",
+                    RequiredMajor, RequiredMinor, VersionMajor, VersionMinor));
         }
         static Api()
         {
